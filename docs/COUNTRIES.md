@@ -1,7 +1,7 @@
 # Supported countries
 
 Which countries each part of CleanPanel supports. Country lists are the
-defaults in v1.0.30; they can change in later versions.
+defaults in v1.1.1; they can change in later versions.
 
 ## Exits — MooProxy
 
@@ -23,10 +23,17 @@ Turkey (TR), Ukraine (UA).
 The Telegram proxy runs on the panel server itself, so its location is the
 server's location. There is no country selection for it.
 
-## OpenVPN / WireGuard
+## Exits — Clean Pool
 
-OpenVPN and WireGuard are server-level inbounds: their location is the
-panel server's location. There is no country selection for them.
+The Clean Pool holds verified-clean configs for any country (242 ISO
+country codes with Persian and English names). One exit per country is
+active at a time; the rest stay as ready reserves and replace the
+active exit automatically if it goes dirty or stays down.
+
+## OpenVPN
+
+OpenVPN is a server-level inbound: its location is the panel server's
+location. There is no country selection for it.
 
 ## Cloudflare inbounds (WebSocket / XHTTP-TLS)
 

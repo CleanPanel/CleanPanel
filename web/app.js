@@ -12,6 +12,7 @@ const STR = {
     uptime: 'آپتایم', xray: 'Xray', socks: 'Socks', running: 'روشن', stopped: 'خاموش',
     exits: 'خروجی‌ها', users: 'کاربرها', csv_nodes: 'نودهای لیست', days: 'روز',
     st_up: 'تمیز و وصل', st_dirty: 'کثیف', st_down: 'قطع', st_connecting: 'در حال اتصال',
+    st_needs_config: 'نیاز به کانفیگ', st_stopped: 'متوقف',
     score: 'اسکور', node: 'نود', exit_ip: 'IP خروجی', inbound_port: 'پورت اینباند',
     swap: 'تعویض نود', disconnect: 'قطع و حذف', confirm_disconnect: 'این خروجی حذف شود؟',
     no_exits: 'هنوز خروجی‌ای ساخته نشده — از تب نودها یکی وصل کنید.',
@@ -56,6 +57,10 @@ const STR = {
     backup_hint: 'فایل بکاپ شامل همه تنظیمات (از جمله توکن‌های API)، کاربرها، خروجی‌ها و هش رمز ادمین است — مثل رمز عبور از آن نگهداری کنید. هنگام بازیابی، اول از داده فعلی یک نسخه امن خودکار گرفته می‌شود، بعد داده بکاپ جایگزین و پنل ری‌استارت می‌شود.',
     restore_confirm: 'داده فعلی پنل با این فایل بکاپ جایگزین شود؟',
     backup_restarting: 'بازیابی انجام شد — پنل در حال ری‌استارت است…',
+    nav_health: 'سلامت', health_title: 'سلامت سیستم', health_sub: 'وضعیت سرویس‌ها، دیسک، گواهی، تست کانفیگ و رویدادهای اخیر',
+    h_services: 'سرویس‌ها', h_disk: 'دیسک (درصد مصرف · آزاد)', h_cert: 'گواهی TLS', h_cert_days: 'روز مانده', h_configs: 'تست کانفیگ‌ها', h_ok: 'سالم', h_bad: 'مشکل', h_stats: 'آمار کلی', h_events: 'رویدادهای اخیر', h_no_events: 'هنوز رویدادی ثبت نشده', h_telegram: 'هشدار تلگرام', h_configured: 'فعال', h_not_configured: 'تنظیم نشده',
+    preview_btn: 'پیش‌نمایش کانفیگ', preview_test: 'تست Xray روی کانفیگ پیش‌نمایش', preview_added: 'خروجی تازه نسبت به زنده', preview_removed: 'حذف‌شده نسبت به زنده', preview_none: 'بدون تغییر نسبت به کانفیگ زنده',
+    snapshots: 'اسنپ‌شات‌های خودکار (قبل از هر بازیابی)', snapshot_restore: 'بازیابی', snapshot_confirm: 'داده فعلی با این اسنپ‌شات جایگزین شود؟ اول از داده فعلی یک اسنپ‌شات تازه گرفته می‌شود.', snapshots_empty: 'اسنپ‌شاتی نیست',
     upd_title: 'آپدیت پنل', upd_current: 'نسخه فعلی', upd_latest: 'آخرین نسخه',
     upd_check: 'بررسی آپدیت', upd_now: 'آپدیت کن', upd_uptodate: 'پنل به‌روز است',
     upd_available: 'نسخه جدید موجود است',
@@ -107,6 +112,57 @@ const STR = {
     moo_note: 'شکار MooProxy از ترافیک حساب شما استفاده می‌کند — هر نشست یک IP خروجی ثابت دارد و فقط IP با اسکور 0 قبول می‌شود. در صورت کثیف شدن، خروجی حذف می‌شود.',
     moo_used: 'مصرف شکار', moo_cap: 'سقف ترافیک',
     moo_configured: 'متصل', moo_not_conf: 'تنظیم نشده',
+    psi_title: 'سایفون (Psiphon)', psi_badge: 'Psiphon',
+    proton_title: 'پروتون (Proton VPN)', proton_badge: 'Proton',
+    psi_enable: 'فعال کردن سایفون', proton_enable: 'فعال کردن پروتون',
+    psi_note: 'هر لوکیشن یک تونل سایفون جدا برای یک منطقه است. برای کار کردن به کانفیگ پارتنر سایفون (PropagationChannelId و SponsorId از Psiphon Inc.) نیاز است — بدون آن لوکیشن‌ها در حالت «نیاز به کانفیگ» می‌مانند و شروع نمی‌شوند.',
+    proton_note: 'خروجی پروتون با WireGuard داخل Xray کار می‌کند (نه OpenVPN). برای هر سرور، فایل .conf وایرگارد پروتون را از داشبورد حساب پروتون بگیرید و اینجا اضافه کنید.',
+    psi_config: 'کانفیگ پارتنر سایفون (JSON)',
+    psi_config_hint: 'کل JSON کانفیگ پارتنر را اینجا بچسبانید. این مقدار هرگز در پنل نمایش داده نمی‌شود و فقط وضعیت «تنظیم شده» دیده می‌شود.',
+    psi_save_cfg: 'ذخیره کانفیگ پارتنر',
+    psi_configured: 'کانفیگ پارتنر تنظیم شده', psi_not_configured: 'کانفیگ پارتنر تنظیم نشده',
+    psi_console_url: 'آدرس باندل ConsoleClient (اختیاری)',
+    psi_console_hint: 'خالی یعنی آخرین ریلیز regionhop. فقط وقتی یک آدرس https مشخص دارید پر کنید.',
+    psi_socks_base: 'پایه پورت SOCKS سایفون',
+    psi_max_score: 'حداکثر اسکور قابل‌قبول سایفون',
+    psi_max_score_hint: 'خروجی سایفون با اسکور تا این مقدار سرو می‌دهد (پیش‌فرض ۳). بقیه خروجی‌ها همچنان فقط اسکور ۰ قبول می‌شوند.',
+    set_routing: 'روتینگ و DNS',
+    set_routing_sub: 'قوانین روتینگ و سرورهای DNS برای Xray',
+    routing_rules: 'قوانین روتینگ',
+    routing_rules_hint: 'قبل از قوانین خروجی‌ها اعمال می‌شوند؛ دامنه یا IP مطابقت‌داده‌شده مستقیم می‌رود یا بلاک می‌شود.',
+    rule_kind: 'نوع', rule_value: 'مقدار', rule_value_ph: 'مثال: example.com یا 1.2.3.0/24',
+    rule_action: 'عمل', rule_add: 'افزودن قانون', rule_del: 'حذف قانون',
+    rule_domain: 'دامنه', rule_ip: 'IP', rule_geosite: 'Geosite', rule_geoip: 'GeoIP',
+    rule_direct: 'مستقیم', rule_block: 'بلاک',
+    dns_servers: 'سرورهای DNS',
+    dns_servers_hint: 'با کاما جدا کنید، حداکثر ۴ سرور؛ خالی یعنی DNS سیستم.',
+    preset_adblock: 'بلاک تبلیغات', preset_adblock_hint: 'دامنه‌های تبلیغاتی (geosite: category-ads-all) بلاک می‌شن.',
+    preset_irdirect: 'دایرکت سایت‌های ایران', preset_irdirect_hint: 'دامنه و IP ایران مستقیم می‌رن، بدون خروجی.',
+    preset_antileak: 'DNS ضد نشت', preset_antileak_hint: 'DNS روی 1.1.1.1 و 8.8.8.8 قفل می‌شه تا از ISP نشت نکنه.',
+    presets: 'پریست‌های آماده', advanced: 'پیشرفته (ویرایش خام)', pool_unclean: 'غیرتمیز',
+    dns_strategy: 'استراتژی کوئری DNS',
+    traffic_chart: 'مصرف روزانه', traffic_per_inbound: 'ترافیک اینباندها',
+    traffic_no_data: 'هنوز داده‌ای نیست — بعد از کمی ترافیک اینجا دیده می‌شود.',
+    traffic_7d: '۷ روز', traffic_30d: '۳۰ روز', traffic_total: 'مجموع ترافیک',
+    ib_traffic: 'ترافیک',
+    psi_regions: 'منطقه‌های مجاز',
+    psi_regions_hint: 'فقط منطقه‌های انتخاب‌شده برای ساخت لوکیشن پیشنهاد می‌شوند؛ خالی یعنی همه ۳۴ منطقه.',
+    proton_keepalive: 'کیپ‌ا لایو وایرگارد (ثانیه)',
+    proton_keepalive_hint: 'وقتی فایل .conf خودش PersistentKeepalive ندارد، این مقدار استفاده می‌شود.',
+    psi_add: 'افزودن لوکیشن سایفون', psi_add_title: 'لوکیشن جدید — سایفون',
+    psi_name: 'نام لوکیشن', psi_name_hint: 'حروف کوچک، عدد و خط تیره؛ مثل tokyo-1',
+    psi_region: 'منطقه خروجی',
+    psi_create: 'ساخت لوکیشن', psi_created: 'لوکیشن سایفون ساخته شد',
+    psi_needs_config: 'نیاز به کانفیگ پارتنر',
+    psi_running: 'تونل فعال', psi_stopped: 'تونل متوقف',
+    psi_start: 'شروع تونل', psi_stop: 'توقف تونل', psi_restart: 'ری‌استارت تونل',
+    psi_exit_region: 'منطقه خروجی فعلی',
+    proton_add: 'افزودن سرور پروتون', proton_add_title: 'سرور جدید — پروتون',
+    proton_name: 'نام سرور', proton_conf: 'فایل .conf وایرگارد پروتون',
+    proton_conf_hint: 'محتوای فایل .conf را بچسبانید (از داشبورد پروتون › WireGuard). فقط کلیدها و آدرس ذخیره می‌شوند؛ متن خام نگه داشته نمی‌شود.',
+    proton_create: 'ساخت خروجی', proton_created: 'خروجی پروتون ساخته شد',
+    proton_replace: 'جایگزینی کانفیگ وایرگارد', proton_replaced: 'کانفیگ پروتون جایگزین شد',
+    proton_endpoint: 'سرور وایرگارد',
     moo_session_expires: 'انقضای نشست', moo_clean: 'خروجی تمیز',
     traffic_per_user: 'ترافیک کاربرها', cores_lbl: 'هسته‌ها',
     live_now: 'زنده',
@@ -173,6 +229,7 @@ const STR = {
     uptime: 'Uptime', xray: 'Xray', socks: 'Socks', running: 'Running', stopped: 'Stopped',
     exits: 'Exits', users: 'Users', csv_nodes: 'Listed nodes', days: 'days',
     st_up: 'Clean & up', st_dirty: 'Dirty', st_down: 'Down', st_connecting: 'Connecting',
+    st_needs_config: 'Needs config', st_stopped: 'Stopped',
     score: 'Score', node: 'Node', exit_ip: 'Exit IP', inbound_port: 'Inbound port',
     swap: 'Swap node', disconnect: 'Disconnect & delete', confirm_disconnect: 'Delete this exit?',
     no_exits: 'No exits yet — connect one from the Nodes tab.',
@@ -217,6 +274,10 @@ const STR = {
     backup_hint: 'The backup file contains all settings (including API tokens), users, exits and the admin password hash — keep it like a password. On restore, a safety snapshot of the current data is taken automatically first, then the backup is applied and the panel restarts.',
     restore_confirm: 'Replace the current panel data with this backup file?',
     backup_restarting: 'Restored — the panel is restarting…',
+    nav_health: 'Health', health_title: 'System health', health_sub: 'Services, disk, certificate, config tests and recent events',
+    h_services: 'Services', h_disk: 'Disk (used % · free)', h_cert: 'TLS certificate', h_cert_days: 'days left', h_configs: 'Config tests', h_ok: 'OK', h_bad: 'Problem', h_stats: 'Overview', h_events: 'Recent events', h_no_events: 'No events recorded yet', h_telegram: 'Telegram alerts', h_configured: 'On', h_not_configured: 'Not configured',
+    preview_btn: 'Preview config', preview_test: 'Xray test on preview config', preview_added: 'New vs live', preview_removed: 'Removed vs live', preview_none: 'No changes vs the live config',
+    snapshots: 'Automatic snapshots (taken before each restore)', snapshot_restore: 'Restore', snapshot_confirm: 'Replace current data with this snapshot? A fresh snapshot of the current data is taken first.', snapshots_empty: 'No snapshots',
     upd_title: 'Panel update', upd_current: 'Current version', upd_latest: 'Latest version',
     upd_check: 'Check for updates', upd_now: 'Update now', upd_uptodate: 'Panel is up to date',
     upd_available: 'A new version is available',
@@ -269,6 +330,57 @@ const STR = {
     moo_note: 'MooProxy hunts use your account traffic — each session holds one fixed exit IP and only score-0 IPs are accepted. A dirty exit is deleted.',
     moo_used: 'Hunt usage', moo_cap: 'Traffic cap',
     moo_configured: 'Connected', moo_not_conf: 'Not configured',
+    psi_title: 'Psiphon', psi_badge: 'Psiphon',
+    proton_title: 'Proton VPN', proton_badge: 'Proton',
+    psi_enable: 'Enable Psiphon', proton_enable: 'Enable Proton',
+    psi_note: 'Each location is a separate Psiphon tunnel for one region. It needs your Psiphon partner config (PropagationChannelId and SponsorId from Psiphon Inc.) — without it, locations stay in “needs config” and refuse to start.',
+    proton_note: 'Proton exits run WireGuard inside Xray (not OpenVPN). For each server, take its WireGuard .conf from the Proton account dashboard and add it here.',
+    psi_config: 'Psiphon partner config (JSON)',
+    psi_config_hint: 'Paste the full partner config JSON here. It is never displayed in the panel — only its “configured” state is shown.',
+    psi_save_cfg: 'Save partner config',
+    psi_configured: 'Partner config set', psi_not_configured: 'Partner config not set',
+    psi_console_url: 'ConsoleClient bundle URL (optional)',
+    psi_console_hint: 'Empty means the latest regionhop release. Only fill in a specific https URL if you have one.',
+    psi_socks_base: 'Psiphon SOCKS port base',
+    psi_max_score: 'Psiphon max accepted score',
+    psi_max_score_hint: 'A Psiphon exit with a score up to this serves (default 3). Other exits still only accept score 0.',
+    set_routing: 'Routing & DNS',
+    set_routing_sub: 'Xray routing rules and DNS servers',
+    routing_rules: 'Routing rules',
+    routing_rules_hint: 'Applied before the exit rules; a matching domain or IP goes direct or is blocked.',
+    rule_kind: 'Type', rule_value: 'Value', rule_value_ph: 'e.g. example.com or 1.2.3.0/24',
+    rule_action: 'Action', rule_add: 'Add rule', rule_del: 'Delete rule',
+    rule_domain: 'Domain', rule_ip: 'IP', rule_geosite: 'Geosite', rule_geoip: 'GeoIP',
+    rule_direct: 'Direct', rule_block: 'Block',
+    dns_servers: 'DNS servers',
+    dns_servers_hint: 'Comma-separated, up to 4 servers; empty means system DNS.',
+    preset_adblock: 'Ad blocking', preset_adblock_hint: 'Ad domains (geosite: category-ads-all) are blocked.',
+    preset_irdirect: 'Iran sites direct', preset_irdirect_hint: 'Iranian domains and IPs go direct, bypassing exits.',
+    preset_antileak: 'Anti-leak DNS', preset_antileak_hint: 'DNS is pinned to 1.1.1.1 and 8.8.8.8 so it cannot leak to the ISP.',
+    presets: 'Quick presets', advanced: 'Advanced (raw editor)', pool_unclean: 'Unclean',
+    dns_strategy: 'DNS query strategy',
+    traffic_chart: 'Daily usage', traffic_per_inbound: 'Inbound traffic',
+    traffic_no_data: 'No data yet — it shows up here after some traffic flows.',
+    traffic_7d: '7 days', traffic_30d: '30 days', traffic_total: 'Total traffic',
+    ib_traffic: 'Traffic',
+    psi_regions: 'Allowed regions',
+    psi_regions_hint: 'Only selected regions are offered when creating a location; empty means all 34 regions.',
+    proton_keepalive: 'WireGuard keepalive (seconds)',
+    proton_keepalive_hint: 'Used when the .conf has no PersistentKeepalive of its own.',
+    psi_add: 'Add Psiphon location', psi_add_title: 'New location — Psiphon',
+    psi_name: 'Location name', psi_name_hint: 'lowercase letters, digits and hyphens; e.g. tokyo-1',
+    psi_region: 'Exit region',
+    psi_create: 'Create location', psi_created: 'Psiphon location created',
+    psi_needs_config: 'Needs partner config',
+    psi_running: 'Tunnel running', psi_stopped: 'Tunnel stopped',
+    psi_start: 'Start tunnel', psi_stop: 'Stop tunnel', psi_restart: 'Restart tunnel',
+    psi_exit_region: 'Current exit region',
+    proton_add: 'Add Proton server', proton_add_title: 'New server — Proton',
+    proton_name: 'Server name', proton_conf: 'Proton WireGuard .conf',
+    proton_conf_hint: 'Paste the .conf contents (from Proton dashboard › WireGuard). Only the keys and addresses are stored; the raw text is not kept.',
+    proton_create: 'Create exit', proton_created: 'Proton exit created',
+    proton_replace: 'Replace WireGuard config', proton_replaced: 'Proton config replaced',
+    proton_endpoint: 'WireGuard server',
     moo_session_expires: 'Session expires', moo_clean: 'clean exit',
     traffic_per_user: 'Per-user traffic', cores_lbl: 'Cores',
     live_now: 'live',
@@ -332,7 +444,8 @@ Object.assign(STR.fa, {
   theme: 'پوسته', theme_auto: 'خودکار', theme_dark: 'تیره', theme_light: 'روشن', theme_toggle: 'تغییر پوسته',
   density: 'تراکم', density_compact: 'فشرده', density_comfortable: 'راحت', density_toggle: 'تغییر تراکم',
   unsaved: 'تغییرات ذخیره‌نشده', unsaved_title: 'تغییرات ذخیره نشده‌اند', unsaved_leave: 'تنظیماتی که تغییر داده‌اید هنوز ذخیره نشده. بدون ذخیره خارج می‌شوید؟', discard: 'دور ریختن',
-  nav_overview: 'نمای کلی', nav_inbounds: 'اینباندها', nav_exits: 'خروجی‌ها', nav_users: 'کاربرها', nav_subs: 'اشتراک', nav_logs: 'گزارش‌ها', nav_settings: 'تنظیمات',
+  clean_hero: 'خروجی تمیز با اسکور ۰', clean_hero_of: 'از مجموع',
+  nav_overview: 'نمای کلی', nav_inbounds: 'اینباندها', nav_exits: 'خروجی‌ها', nav_users: 'کاربرها', nav_subs: 'اشتراک', nav_logs: 'گزارش‌ها', nav_settings: 'تنظیمات', nav_pool: 'مخزن تمیز', nav_pool_sub: 'کانفیگ‌های تمیز آماده — وارد کردن، منابع ساب و فعال‌سازی خروجی', pool_title: 'مخزن تمیز', pool_sub: 'فقط کانفیگ‌های با اسکور ۰ واقعی وارد مخزن می‌شن؛ خروجی کثیف خودکار حذف و با تمیز هم‌کشور جایگزین می‌شه', pool_total: 'کل', pool_ready: 'آماده', pool_used: 'در حال استفاده', pool_bad: 'کثیف', pool_import_t: 'وارد کردن کانفیگ', pool_country_ph: 'اسم کشور — فارسی یا انگلیسی (مثلاً ژاپن یا Japan)', pool_links_ph: 'لینک‌های کانفیگ، هر خط یکی (vless/vmess/ss/trojan/anytls/hysteria2)', pool_file: 'یا فایل txt انتخاب کن', pool_force: 'نگه‌داری اجباری (حتی با اسکور ۱ تا ۳ سرویس بده)', pool_import_btn: 'وارد کردن به مخزن', pool_upstream_btn: 'آپ‌استریم: وارد کردن + فعال‌سازی فوری', pool_upstream_done: 'خروجی آپ‌استریم ساخته شد', sub_clash: 'Clash', sub_singbox: 'sing-box', pool_sources_t: 'منابع ساب', pool_src_name_ph: 'اسم منبع', pool_src_url_ph: 'آدرس ساب (https://…)', pool_src_add: 'افزودن منبع', pool_test: 'تست و شکار تمیز', pool_testing: 'در حال تست…', pool_activate: 'فعال‌سازی', pool_delete: 'حذف', pool_empty: 'مخزن خالیه — از فرم بالا کانفیگ وارد کن یا یه منبع ساب تست کن', pool_st_ready: 'آماده', pool_st_used: 'فعال', pool_st_bad: 'کثیف', pool_score: 'اسکور', pool_score_hunter: 'اسکور شکارچی — پنل هنوز تأییدش نکرده', pool_tested_added: 'تست‌شده/تمیز',
   nav_overview_sub: 'وضعیت زنده سرور، ترافیک و خروجی‌ها', nav_inbounds_sub: 'همه اینباندها در یک‌جا — Xray، وایرگارد، اوپن‌وی‌پی‌ان، پروکسی تلگرام', nav_exits_sub: 'منابع، شکار IP تمیز و فهرست خروجی‌ها',
   nav_users_sub: 'کاربرها، حجم، انقضا، لینک و استودیوی اشتراک', nav_subs_sub: 'استودیوی اشتراک — پیش‌نمایش و کارت اشتراک‌گذاری', nav_logs_sub: 'تاریخچه شکار نودها', nav_settings_sub: 'پیکربندی پنل و API',
   pal_title: 'فرمان‌ها', pal_ph: 'جستجو یا فرمان…', pal_pages: 'صفحه‌ها', pal_settings: 'تنظیمات', pal_actions: 'کارها', pal_nav: 'جابه‌جایی', pal_open: 'باز کردن', pal_search: 'جستجو', pal_none: 'چیزی پیدا نشد',
@@ -369,7 +482,7 @@ Object.assign(STR.fa, {
   ann_text: 'متن اطلاعیه', ann_hint: 'خالی = بدون اطلاعیه · حداکثر ۲۰۰ کاراکتر، یک خط',
   ann_show: 'نمایش اطلاعیه در اشتراک', ann_show_hint: 'کانفیگ 📢 اول لیست + بنر بالای صفحه اشتراک',
   ann_traffic_show: 'نمایش کانفیگ حجم و روز باقی‌مانده', ann_traffic_hint: 'مثلاً «📊 Traffic: 12.5/50 GB · 18 days left» اول لیست (بعد از 📢)',
-  set_hunting: 'کشورهای شکار', set_moo: 'MooProxy', set_notify: 'اعلان تلگرام', set_notify_sub: 'گزارش‌ها و هشدارها به بات تلگرام',
+  set_hunting: 'کشورهای شکار', set_moo: 'MooProxy', set_psi: 'سایفون و پروتون', set_notify: 'اعلان تلگرام', set_notify_sub: 'گزارش‌ها و هشدارها به بات تلگرام',
   set_appearance: 'ظاهر', set_appearance_sub: 'پوسته، تراکم، فونت و زبان', appearance_local: 'روی همین مرورگر', appearance_local_hint: 'پوسته و تراکم در مرورگر شما ذخیره می‌شوند و فوری اعمال می‌شوند.',
   appearance_server: 'پیش‌فرض پنل (ذخیره در سرور)', set_proxy: 'پروکسی تلگرام', set_api: 'API', set_security: 'امنیت', set_backup: 'پشتیبان', set_update: 'آپدیت',
   upd_ui_warn: 'آپدیت از مخزن گیت‌هاب، پوشه web را جایگزین می‌کند — اگر این ظاهر جدید در مخزن نباشد، ظاهر قبلی برمی‌گردد.',
@@ -419,14 +532,14 @@ Object.assign(STR.fa, {
   cdn_err_host: 'دامنه‌ی CDN نامعتبر است — یک دامنه‌ی کامل بنویسید (مثلاً cdn.example.com)',
   cdn_err_port: 'پورت CDN باید یکی از ۴۴۳، ۲۰۵۳، ۲۰۸۳، ۲۰۸۷، ۲۰۹۶ یا ۸۴۴۳ باشد',
   cdn_err_addr: 'آدرس اتصال نامعتبر است — یک IP یا دامنه بنویسید، یا خالی بگذارید',
-  nib_xhttp_hint: 'XHTTP برای عبور از پشت Cloudflare و CDN مناسب است — بعد از ساخت، CDN را از منوی ⋮ همین اینباند تنظیم کنید.',
 });
 Object.assign(STR.en, {
   server_direct: 'Server · Direct', more_actions: 'More actions', search: 'Search…', choose_file: 'Choose file', choose_ovpn: 'Choose .ovpn file',
   theme: 'Theme', theme_auto: 'Auto', theme_dark: 'Dark', theme_light: 'Light', theme_toggle: 'Toggle theme',
   density: 'Density', density_compact: 'Compact', density_comfortable: 'Comfortable', density_toggle: 'Toggle density',
   unsaved: 'Unsaved changes', unsaved_title: 'Unsaved changes', unsaved_leave: 'You changed settings that are not saved yet. Leave without saving?', discard: 'Discard',
-  nav_overview: 'Overview', nav_inbounds: 'Inbounds', nav_exits: 'Exits', nav_users: 'Users', nav_subs: 'Subscription', nav_logs: 'Logs', nav_settings: 'Settings',
+  clean_hero: 'clean exits at score 0', clean_hero_of: 'of',
+  nav_overview: 'Overview', nav_inbounds: 'Inbounds', nav_exits: 'Exits', nav_users: 'Users', nav_subs: 'Subscription', nav_logs: 'Logs', nav_settings: 'Settings', nav_pool: 'Clean Pool', nav_pool_sub: 'Verified-clean configs — import, subscription sources and exit activation', pool_title: 'Clean Pool', pool_sub: 'Only verified score-0 configs enter the pool; a dirty pool exit is deleted and replaced with a clean one of the same country', pool_total: 'Total', pool_ready: 'Ready', pool_used: 'In use', pool_bad: 'Dirty', pool_import_t: 'Import configs', pool_country_ph: 'Country name — Persian or English (e.g. Japan)', pool_links_ph: 'Config links, one per line (vless/vmess/ss/trojan/anytls/hysteria2)', pool_file: 'or pick a .txt file', pool_force: 'Force-keep (serve even at score 1-3)', pool_import_btn: 'Import to pool', pool_upstream_btn: 'Upstream: import + activate now', pool_upstream_done: 'Upstream exit created', sub_clash: 'Clash', sub_singbox: 'sing-box', pool_sources_t: 'Subscription sources', pool_src_name_ph: 'Source name', pool_src_url_ph: 'Subscription URL (https://…)', pool_src_add: 'Add source', pool_test: 'Test & hunt clean', pool_testing: 'Testing…', pool_activate: 'Activate', pool_delete: 'Delete', pool_empty: 'Pool is empty — import configs above or test a subscription source', pool_st_ready: 'Ready', pool_st_used: 'Active', pool_st_bad: 'Dirty', pool_score: 'Score', pool_score_hunter: 'Hunter-reported score — not yet verified by the panel', pool_tested_added: 'tested/clean',
   nav_overview_sub: 'Live server health, traffic and exits', nav_inbounds_sub: 'Every inbound in one place — Xray, WireGuard, OpenVPN, Telegram proxy', nav_exits_sub: 'Sources, clean-IP hunts and the exit list',
   nav_users_sub: 'Clients, quota, expiry, links and the subscription studio', nav_subs_sub: 'Subscription studio — live preview and share cards', nav_logs_sub: 'Node hunt history', nav_settings_sub: 'Panel configuration and API',
   pal_title: 'Commands', pal_ph: 'Search or run a command…', pal_pages: 'Pages', pal_settings: 'Settings', pal_actions: 'Actions', pal_nav: 'navigate', pal_open: 'open', pal_search: 'search', pal_none: 'Nothing found',
@@ -463,7 +576,7 @@ Object.assign(STR.en, {
   ann_text: 'Announcement text', ann_hint: 'Empty = no announcement · max 200 characters, one line',
   ann_show: 'Show announcement in subscriptions', ann_show_hint: '📢 config at the top of the list + banner on the subscription page',
   ann_traffic_show: 'Show traffic & days-left config', ann_traffic_hint: 'e.g. “📊 Traffic: 12.5/50 GB · 18 days left” at the top of the list (after 📢)',
-  set_hunting: 'Hunt countries', set_moo: 'MooProxy', set_notify: 'Telegram alerts', set_notify_sub: 'Reports and alerts to a Telegram bot',
+  set_hunting: 'Hunt countries', set_moo: 'MooProxy', set_psi: 'Psiphon & Proton', set_notify: 'Telegram alerts', set_notify_sub: 'Reports and alerts to a Telegram bot',
   set_appearance: 'Appearance', set_appearance_sub: 'Theme, density, font and language', appearance_local: 'On this browser', appearance_local_hint: 'Theme and density are stored in your browser and apply instantly.',
   appearance_server: 'Panel defaults (saved on server)', set_proxy: 'Telegram proxy', set_api: 'API', set_security: 'Security', set_backup: 'Backup', set_update: 'Update',
   upd_ui_warn: 'Updating from the GitHub repo replaces the web folder — if this new UI is not in the repo, the old UI comes back.',
@@ -511,7 +624,6 @@ Object.assign(STR.en, {
   cdn_err_host: 'Invalid CDN hostname — enter a full domain (e.g. cdn.example.com)',
   cdn_err_port: 'CDN port must be one of 443, 2053, 2083, 2087, 2096, 8443',
   cdn_err_addr: 'Invalid connect address — enter an IP or a hostname, or leave it empty',
-  nib_xhttp_hint: 'XHTTP works well behind Cloudflare/a CDN — after creating it, set «CDN (Cloudflare)…» from this inbound\'s ⋮ menu.',
 });
 //ENDX
 /* =====================================================================
@@ -727,7 +839,7 @@ function scoreBadge(score) {
   const target = SETTINGS ? SETTINGS.target_score : 0;
   return `<span class="score ${score <= target ? 'score-ok' : 'score-bad'}" title="${esc(t('score'))}"><span class="score-k">${esc(t('score'))}</span><b dir="ltr">${esc(score)}</b></span>`;
 }
-const STATUS_TONE = { up: ['ok', 'st_up'], dirty: ['bad', 'st_dirty'], down: ['bad', 'st_down'], connecting: ['warn', 'st_connecting'], searching: ['warn', 'st_searching'] };
+const STATUS_TONE = { up: ['ok', 'st_up'], dirty: ['bad', 'st_dirty'], down: ['bad', 'st_down'], connecting: ['warn', 'st_connecting'], searching: ['warn', 'st_searching'], needs_config: ['warn', 'st_needs_config'], stopped: ['mute', 'st_stopped'] };
 function statusBadge(st) {
   const m = STATUS_TONE[st] || ['mute', null];
   return pill(m[1] ? t(m[1]) : st, m[0], { dot: true });
@@ -1075,9 +1187,11 @@ const VIEWS = [
   { id: 'overview', icon: 'overview', key: 'nav_overview', hot: 'o' },
   { id: 'inbounds', icon: 'inbound', key: 'nav_inbounds', hot: 'i' },
   { id: 'exits', icon: 'exit', key: 'nav_exits', hot: 'e' },
+  { id: 'pool', icon: 'database', key: 'nav_pool', hot: 'p' },
   { id: 'users', icon: 'users', key: 'nav_users', hot: 'u' },
   // v1.0.24: «اشتراک» merged into Users (user drawer → «ساب» tab)
   { id: 'logs', icon: 'logs', key: 'nav_logs', hot: 'l' },
+  { id: 'health', icon: 'shield', key: 'nav_health', hot: 'h' },
   { id: 'settings', icon: 'settings', key: 'nav_settings', hot: 's' },
 ];
 const RENDER = {};   // view id -> render fn (filled by view modules)
@@ -1268,20 +1382,113 @@ async function enterApp() {
   if (!location.hash) history.replaceState(null, '', '#/overview');
   onRoute();
 }
+/* ---------------- aurora overlay (v1.1.1, rebuilt) ----------------
+   The photo scene is the background; this transparent canvas (screen
+   blend) adds living aurora curtains over it. Typing sends a pulse of
+   light up from the card, a failed login raises a red storm (canvas +
+   a hue storm on the photo), a successful one floods the sky. */
+const AUR = { storm: 0, flood: 0, pulses: [], started: false };
+function auroraPulse() {
+  const cv = document.getElementById('auroraCanvas'); if (!cv) return;
+  const card = document.getElementById('authCard');
+  let x = .5, y = .45;
+  if (card) { const r = card.getBoundingClientRect(), c = cv.getBoundingClientRect(); if (c.width) { x = (r.left + r.width / 2 - c.left) / c.width; y = (r.top - c.top) / c.height; } }
+  AUR.pulses.push({ x, y, r: 0, a: 1 });
+  if (AUR.pulses.length > 14) AUR.pulses.shift();
+}
+function auroraStorm() {
+  AUR.storm = 1;
+  const v = document.getElementById('authView'), card = document.getElementById('authCard');
+  if (v) { v.classList.add('storm-on'); setTimeout(() => v.classList.remove('storm-on'), 1100); }
+  if (card) { card.classList.remove('fx-storm'); void card.offsetWidth; card.classList.add('fx-storm'); setTimeout(() => card.classList.remove('fx-storm'), 650); }
+}
+function auroraFlood() {
+  AUR.flood = 1;
+  const v = document.getElementById('authView'); if (v) v.classList.add('fx-flood');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  return new Promise((res) => setTimeout(res, 950));
+}
+function auroraInit() {
+  const cv = document.getElementById('auroraCanvas'); if (!cv || AUR.started) return;
+  AUR.started = true;
+  const ctx = cv.getContext('2d'); if (!ctx) return;
+  let W = 0, H = 0;
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+    W = Math.max(320, r.width); H = Math.max(320, r.height);
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+  function curtain(t, i, storm, flood) {
+    const yBase = H * (.02 + i * .07), amp = H * .045 * (1 + flood * .7);
+    const greens = ['64,255,178', '46,230,190', '110,255,205', '52,199,255'];
+    const reds = ['255,93,108', '255,110,140', '255,122,89', '230,80,160'];
+    const col = (storm > .5 ? reds : greens)[i % 4];
+    const grad = ctx.createLinearGradient(0, yBase - amp, 0, yBase + H * .34);
+    grad.addColorStop(0, `rgba(${col},0)`);
+    grad.addColorStop(.4, `rgba(${col},${.16 + flood * .30 + storm * .08})`);
+    grad.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(-20, yBase);
+    for (let x = -20; x <= W + 20; x += 22) {
+      const y = yBase + Math.sin(x * .0035 + t * (.20 + i * .05) + i * 1.9) * amp + Math.sin(x * .010 - t * .12 + i) * amp * .4;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W + 20, yBase + H * .36); ctx.lineTo(-20, yBase + H * .36); ctx.closePath(); ctx.fill();
+  }
+  function draw(now) {
+    requestAnimationFrame(draw);
+    const view = document.getElementById('authView');
+    if (!view || view.hidden) return;
+    if (Math.abs(cv.clientWidth - W) > 2 || Math.abs(cv.clientHeight - H) > 2) size();
+    const t = now / 1000;
+    AUR.storm = Math.max(0, AUR.storm - .008);
+    const storm = AUR.storm, flood = AUR.flood;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) curtain(t, i, storm, flood);
+    ctx.save(); try { ctx.filter = 'blur(6px)'; } catch (e) {}
+    for (let i = 0; i < 14; i++) {
+      const bx = ((i * 197.3 + Math.sin(t * .10 + i * 2.9) * 30) % (W + 140) + W + 140) % (W + 140) - 70;
+      const bw = (14 + (i % 5) * 12) * 2.1, bl = H * (.26 + (i % 4) * .08) * (1 + flood * .5);
+      const bc = storm > .5 ? '255,110,140' : (i % 3 === 0 ? '64,255,178' : (i % 3 === 1 ? '46,230,200' : '120,255,215'));
+      const ba = .13 + .05 * Math.sin(t * .6 + i);
+      const bg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      bg.addColorStop(0, `rgba(${bc},0)`); bg.addColorStop(.5, `rgba(${bc},${ba})`); bg.addColorStop(1, `rgba(${bc},0)`);
+      ctx.fillStyle = bg; ctx.fillRect(bx, H * .01, bw, bl);
+    }
+    ctx.restore();
+    AUR.pulses = AUR.pulses.filter((p) => p.a > .02);
+    AUR.pulses.forEach((p) => {
+      p.r += 3.4; p.a *= .94;
+      const g = ctx.createRadialGradient(p.x * W, p.y * H - p.r * 2.4, 0, p.x * W, p.y * H - p.r * 2.4, p.r * 3.2);
+      g.addColorStop(0, `rgba(170,255,215,${.55 * p.a})`); g.addColorStop(1, 'rgba(170,255,215,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x * W, p.y * H - p.r * 2.4, p.r * 3.2, 0, 6.29); ctx.fill();
+    });
+    ctx.globalCompositeOperation = 'source-over';
+    if (storm > .05) { ctx.fillStyle = `rgba(255,60,80,${.12 * storm})`; ctx.fillRect(0, 0, W, H); }
+    if (flood > 0) { const g = ctx.createLinearGradient(0, 0, 0, H * .65); g.addColorStop(0, 'rgba(120,255,195,.30)'); g.addColorStop(1, 'rgba(120,255,195,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .65); }
+  }
+  requestAnimationFrame(draw);
+}
+
 function bindAuth() {
   $('#setupForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const pw = $('#setupPw').value, pw2 = $('#setupPw2').value;
-    if (pw !== pw2) return toast(t('pw_mismatch'), true);
-    try { await api('POST', 'auth/setup', { password: pw }); enterApp(); }
-    catch (err) { toast(err.message, true); }
+    if (pw !== pw2) { auroraStorm(); return toast(t('pw_mismatch'), true); }
+    try { await api('POST', 'auth/setup', { password: pw }); await auroraFlood(); enterApp(); }
+    catch (err) { auroraStorm(); toast(err.message, true); }
   });
   $('#loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const b = $('#loginForm button[type=submit]'); b.disabled = true; b.classList.add('loading');
-    try { await api('POST', 'auth/login', { password: $('#loginPw').value }); $('#loginPw').value = ''; enterApp(); }
-    catch (err) { toast(err.message, true); $('#loginForm').classList.remove('shake'); void $('#loginForm').offsetWidth; $('#loginForm').classList.add('shake'); }
+    try { await api('POST', 'auth/login', { password: $('#loginPw').value }); $('#loginPw').value = ''; await auroraFlood(); enterApp(); }
+    catch (err) { auroraStorm(); toast(err.message, true); $('#loginForm').classList.remove('shake'); void $('#loginForm').offsetWidth; $('#loginForm').classList.add('shake'); }
     b.disabled = false; b.classList.remove('loading');
+  });
+  ['loginPw', 'setupPw', 'setupPw2'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => auroraPulse());
   });
 }
 ACT.logout = async () => {
@@ -1759,12 +1966,46 @@ function exitCountsHtml(by) {
 
 let dashPolling = false;
 let OV_SNAP = {};
+/* ---- traffic chart (v1.0.32): daily usage bars + per-inbound totals ----
+   Refreshed at most once a minute (the endpoint itself rate-limits
+   the xray stats poll to 20s). */
+let CHART_DAYS = 7, CHART_LAST = 0;
+function trafficChartHtml(tr) {
+  const days = tr.days || [];
+  if (!days.length) return emptyState(t('traffic_no_data'), 'signal');
+  const max = Math.max(1, ...days.map((d) => d.total || 0));
+  const bars = days.map((d, i) => {
+    const h = Math.max(2, Math.round(((d.total || 0) / max) * 100));
+    return `<div class="cbar" style="--h:${h}%;--i:${i}" title="${esc(d.date)} · ${fmtBytes(d.total || 0)}"><i></i><span>${esc(d.date.slice(5))}</span></div>`;
+  }).join('');
+  const total = days.reduce((a, d) => a + (d.total || 0), 0);
+  return `<div class="cbars">${bars}</div><div class="cbar-total"><span>${esc(t('traffic_total'))}</span><b dir="ltr">${fmtBytes(total)}</b></div>`;
+}
+function trafficIbHtml(tr) {
+  const rows = (tr.per_inbound || []).slice(0, 8);
+  if (!rows.length) return '';
+  return `<div class="tlist">${rows.map((r) => `<div class="trow2"><span class="trow2-n">${esc(r.exit || r.tag)}${r.protocol ? ' · ' + esc(r.protocol) : ''}${r.port ? ' :' + r.port : ''}</span><span class="trow2-v" dir="ltr"><b>${fmtBytes(r.total || 0)}</b></span></div>`).join('')}</div>`;
+}
+async function loadTrafficChart(force) {
+  const box = document.getElementById('chartBox');
+  if (!box || curView !== 'overview') return;
+  const now = Date.now();
+  if (!force && now - CHART_LAST < 60000) return;
+  CHART_LAST = now;
+  try {
+    const r = await api('GET', `stats/traffic?days=${CHART_DAYS}`);
+    box.innerHTML = trafficChartHtml(r.traffic);
+    const ib = document.getElementById('chartIb');
+    if (ib) ib.innerHTML = trafficIbHtml(r.traffic);
+  } catch (e) { /* keep last shown values */ }
+}
 async function refreshDashStats() {
   if (curView !== 'overview' || document.hidden || dashPolling) return;
   dashPolling = true;
   try {
     const [s, ex] = await Promise.all([api('GET', 'status'), api('GET', 'exits')]);
     paintOverview(s.status, ex.exits || [], false);
+    loadTrafficChart(false);
   } catch (e) { /* keep last shown values */ }
   finally { dashPolling = false; }
 }
@@ -1818,15 +2059,20 @@ RENDER.overview = async function renderDashboard() {
         body: `<div id="constBox">${skeleton(1, 92)}</div>` })}
       ${panel({ id: 'online', title: t('online_users'), ic: 'users', collapsible: true, cls: 'ov-online', actions: `<span class="pill pill-ok"><i class="pill-dot"></i><b id="onlineN" dir="ltr">0</b></span>`, body: `<div id="onlineCard">${skeleton(2, 34)}</div>` })}
       ${panel({ id: 'traffic', title: t('traffic_per_user'), ic: 'download', collapsible: true, cls: 'ov-traffic', body: `<div id="trafficCard">${skeleton(3, 30)}</div>` })}
+      ${panel({ id: 'chart', title: t('traffic_chart'), ic: 'signal', collapsible: true, cls: 'ov-chart',
+        actions: `<span class="seg" id="chartRange"><button type="button" data-d="7" class="on">${esc(t('traffic_7d'))}</button><button type="button" data-d="30">${esc(t('traffic_30d'))}</button></span>`,
+        body: `<div id="chartBox">${skeleton(2, 60)}</div><div id="chartIb"></div>` })}
       ${panel({ id: 'installs', title: '📈 ' + t('inst_title'), collapsible: true, cls: 'ov-inst', sub: `<span class="muted">${esc(t('inst_sub'))}</span>`, body: '<div id="instBox"></div>' })}
     </div>`;
     const ip = el.querySelector('#pnl-installs'); if (ip) ip.hidden = true;
+    $$('#chartRange button').forEach((b) => b.addEventListener('click', () => { CHART_DAYS = parseInt(b.dataset.d, 10); $$('#chartRange button').forEach((x) => x.classList.toggle('on', x === b)); loadTrafficChart(true); }));
     $$('.pulse-x span', el);
   }
   try {
     const [s, ex] = await Promise.all([api('GET', 'status'), api('GET', 'exits')]);
     PROTOCOLS = ex.protocols || [];
     paintOverview(s.status, ex.exits || [], true);
+    loadTrafficChart(true);
   } catch (err) { toast(err.message, true); }
   refreshInstalls(true);
 };
@@ -1852,25 +2098,24 @@ async function refreshInstalls(force) {
 POLL.overview = [refreshDashStats, 5000];
 /* =====================================================================
    Inbounds — every listener in one place:
-   Xray inbounds per exit (auto default + manual), WireGuard, OpenVPN.
+   Xray inbounds per exit (auto default + manual), OpenVPN.
    Endpoints: GET exits, POST exits/<id>/inbounds
-   {protocol, port?}, DELETE inbounds/<id>, wg/*, ovpn/*, protocols/egress,
+   {protocol, port?}, DELETE inbounds/<id>, ovpn/*, protocols/egress,
    v1.0.29: PUT|DELETE exits/<id>/inbounds/<ib>/cdn (42-ibcdn.js).
    ===================================================================== */
-const IB = { exits: [], wg: null, wgErr: null, ov: null, ovErr: null, eg: null, egErr: null, users: [], usersErr: null, filter: { q: '', proto: 'all', exit: 'all' }, snap: null };
-let LAST_WG = null, LAST_OVPN = null, PROTO_EGRESS = null;
+const IB = { exits: [], ov: null, ovErr: null, eg: null, egErr: null, users: [], usersErr: null, filter: { q: '', proto: 'all', exit: 'all' }, snap: null };
+let LAST_OVPN = null, PROTO_EGRESS = null;
 const PROTO_EXIT_BY_KEY = new Map();
 
 function protoIcon(id) {
-  if (id === 'wireguard') return 'wg';
   if (id === 'openvpn') return 'ovpn';
   if (/hysteria/.test(id)) return 'bolt';
+  if (/tuic/.test(id)) return 'bolt';
   if (/trojan/.test(id)) return 'shield';
   if (/ss/.test(id)) return 'lock';
   return 'inbound';
 }
 function protoLabel(id) {
-  if (id === 'wireguard') return t('proto_wg');
   if (id === 'openvpn') return t('proto_ovpn');
   const p = PROTOCOLS.find((x) => x.id === id);
   return p ? p.label : id;
@@ -1879,8 +2124,6 @@ function protoLabel(id) {
 function ibRows() {
   const rows = [];
   IB.exits.forEach((e) => (e.inbounds || []).forEach((ib) => rows.push({ kind: 'xray', ib, e, proto: ib.protocol, port: ib.port })));
-  if (IB.wg) rows.push({ kind: 'wg', proto: 'wireguard', port: IB.wg.listen_port, st: IB.wg });
-  else if (IB.wgErr) rows.push({ kind: 'wg', proto: 'wireguard', port: null, st: null });
   if (IB.ov) rows.push({ kind: 'ovpn', proto: 'openvpn', port: IB.ov.port, st: IB.ov });
   else if (IB.ovErr) rows.push({ kind: 'ovpn', proto: 'openvpn', port: null, st: null });
   return rows;
@@ -1897,6 +2140,15 @@ function srvStatus(st) {
   if (!st.available) return pill(t('proto_unavailable'), 'bad', { dot: true });
   return st.enabled ? pill(t('running'), 'ok', { dot: true }) : pill(t('stopped'), 'mute', { dot: true });
 }
+/* v1.0.32: per-inbound traffic from GET stats/traffic (tag =
+   exit-<id> for the default inbound, exit-<id>-<ib> otherwise). */
+function ibTraffic(ib, e) {
+  const tr = IB.traffic;
+  if (!tr) return '—';
+  const tag = ib.default ? `exit-${e.id}` : `exit-${e.id}-${ib.id}`;
+  const row = (tr.per_inbound || []).find((r) => r.tag === tag);
+  return row ? fmtBytes(row.total || 0) : '—';
+}
 function ibRowHtml(r, i) {
   if (r.kind === 'xray') {
     const { ib, e } = r;
@@ -1909,17 +2161,18 @@ function ibRowHtml(r, i) {
     return `<tr style="--i:${i}" data-ibrow>
       <td data-ib="${esc(ib.id)}"><span class="proto">${icon(protoIcon(ib.protocol))}<span>${esc(ib.label || protoLabel(ib.protocol))}</span>${cdnBadge(ib)}</span></td>
       <td class="num">${code(ib.port)}${cdnEndpoint(ib)}</td>
+      <td class="num" dir="ltr">${ibTraffic(ib, e)}</td>
       <td><div class="bind">${exitLabel(e)}${e.exit_ip ? `<span class="sub-ip">${ltr(e.exit_ip)}</span>` : ''}</div></td>
       <td>${ib.default ? pill(t('ib_auto'), 'acc') : pill(t('ib_manual'), 'vio')}</td>
       <td>${statusBadge(e.status)}</td>
       <td class="act">${menuBtn(items)}</td>
     </tr>`;
   }
-  const isWg = r.kind === 'wg';
   const st = r.st;
   return `<tr style="--i:${i}" data-ibrow class="srv-row">
-    <td><span class="proto">${icon(isWg ? 'wg' : 'ovpn')}<span>${esc(isWg ? t('proto_wg') : t('proto_ovpn'))}</span>${!isWg && st && st.proto ? `<span class="tag" dir="ltr">${esc(String(st.proto).toUpperCase())}</span>` : ''}</span></td>
+    <td><span class="proto">${icon('ovpn')}<span>${esc(t('proto_ovpn'))}</span>${st && st.proto ? `<span class="tag" dir="ltr">${esc(String(st.proto).toUpperCase())}</span>` : ''}</span></td>
     <td class="num">${r.port ? code(r.port) : '—'}</td>
+    <td class="num">—</td>
     <td><div class="bind">${st ? egressBinding(st.egress) : '—'}</div></td>
     <td>${pill(t('ib_server'), 'mute')}</td>
     <td>${srvStatus(st)}</td>
@@ -1927,7 +2180,7 @@ function ibRowHtml(r, i) {
   </tr>`;
 }
 ACT.ibManage = (b) => {
-  const p = document.getElementById('pnl-' + (b.dataset.k === 'wg' ? 'wg' : 'ovpn'));
+  const p = document.getElementById('pnl-ovpn');
   if (!p) return;
   if (p.classList.contains('closed')) { const tg = p.querySelector('[data-act="pnl"]'); if (tg) ACT.pnl(tg); }
   p.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
@@ -1972,7 +2225,7 @@ function paintIbTable(stagger) {
   }
   withScroll(() => {
     host.innerHTML = rows.length ? `<div class="tbl-wrap"><table class="tbl tbl-ib ${stagger ? 'stagger' : ''}">
-      <thead><tr><th>${esc(t('protocol'))}</th><th>${esc(t('proxy_port'))}</th><th>${esc(t('bound_exit'))}</th><th>${esc(t('ib_type'))}</th><th>${esc(t('status'))}</th><th class="act"></th></tr></thead>
+      <thead><tr><th>${esc(t('protocol'))}</th><th>${esc(t('proxy_port'))}</th><th>${esc(t('ib_traffic'))}</th><th>${esc(t('bound_exit'))}</th><th>${esc(t('ib_type'))}</th><th>${esc(t('status'))}</th><th class="act"></th></tr></thead>
       <tbody>${rows.map(ibRowHtml).join('')}</tbody></table></div>` : emptyState(t('no_match'), 'search');
   });
 }
@@ -1990,7 +2243,6 @@ function openInboundModal(exitId, mode) {
       ${field(t('bound_exit'), `<select id="nibExit">${exits.map((e) => `<option value="${esc(e.id)}" ${e.type === 'direct' ? 'data-icon="server"' : `data-cc="${esc(e.type === 'custom' ? emojiToCc(e.flag) : e.country)}"`} data-label="${esc(exitName(e))}" data-sub="${esc(e.exit_ip || '')}" ${String(e.id) === String(exitId || '') ? 'selected' : ''}>${esc(exitName(e))}</option>`).join('')}</select>`)}
       <div id="nibPreset">
       ${field(t('protocol'), `<select id="nibProto">${protos.map((p) => `<option value="${esc(p.id)}" data-icon="${protoIcon(p.id)}" data-sub="${p.tls ? 'TLS' : ''}">${esc(p.label)}</option>`).join('')}</select>`, { hint: protos.length ? '' : t('no_protocols') })}
-      <div class="note nib-xh" id="nibXh" hidden>${icon('cloud')}<span>${esc(t('nib_xhttp_hint'))}</span></div>
       ${field(t('port_optional'), `<input id="nibPort" type="number" min="10000" max="60000" dir="ltr" placeholder="10000 – 60000">`, { hint: t('port_auto_hint') })}
       <div class="note">${icon('info')}<span>${esc(t('ib_manual_note'))}</span></div>
       </div>
@@ -2010,11 +2262,6 @@ function openInboundModal(exitId, mode) {
     go_.disabled = tb === 'import' && !preview;
   };
   root.querySelectorAll('[data-nibtab]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.nibtab)));
-  // v1.0.30: XHTTP hint (CDN-friendly transport) under the protocol picker
-  const nibProto = root.querySelector('#nibProto'), nibXh = root.querySelector('#nibXh');
-  const syncXh = () => { if (nibProto && nibXh) nibXh.hidden = nibProto.value !== 'vless-xhttp-tls'; };
-  if (nibProto) nibProto.addEventListener('change', syncXh);
-  syncXh();
   const parseBtn = root.querySelector('#impParse');
   const doParse = async () => {
     const link = root.querySelector('#impLink').value.trim();
@@ -2184,50 +2431,17 @@ function protoEgressFromSelectValue(v) {
 function fmtHandshake(s) { if (s === null || s === undefined) return t('proto_handshake_never'); return `${fmtDur(s)} ${t('proto_handshake_ago')}`; }
 function fmtProtoBytes(v) { return v === null || v === undefined ? '—' : fmtBytes(v); }
 function protoFileName(name, suffix) { return String(name || 'user').trim().replace(/\s+/g, '-') + suffix; }
-function showWgQr(confText, name) {
-  const m = openModal({
-    title: `${t('proto_wg_qr_title')} — ${name}`, icon: 'qr', size: 'md',
-    body: `<div class="qrwrap"><canvas class="qrc"></canvas></div>
-      <details class="conf-d"><summary>${esc(t('proto_conf_text'))}</summary><pre class="conf" dir="ltr"></pre></details>`,
-    footer: `${btn(t('proto_download_conf'), { kind: 'ghost', icon: 'download', attrs: 'data-dl' })}${btn(t('copy'), { kind: 'pri', icon: 'copy', attrs: 'data-cp' })}`,
-  });
-  m.el.querySelector('pre').textContent = confText;
-  drawQr(m.el.querySelector('canvas'), confText);
-  m.el.querySelector('[data-cp]').addEventListener('click', (e) => copyText(confText, e.currentTarget));
-  m.el.querySelector('[data-dl]').addEventListener('click', () => downloadText(protoFileName(name, '-wireguard.conf'), confText));
-}
 function srvConfigHtml(kind, st) {
-  const isWg = kind === 'wg';
-  const P = isWg ? 'wg' : 'ovpn';
-  const port = isWg ? st.listen_port : st.port;
+  const P = 'ovpn';
+  const port = st.port;
   return `<div class="srv-cfg">
     ${toggleRow(P + 'Enable', t('proto_enabled_lbl'), st.enabled, { attrs: st.available ? '' : 'disabled', hint: !st.available ? t('proto_unavailable_hint') : '' })}
-    ${field(isWg ? t('proto_listen_port') : t('proto_port'), `<div class="inline-f"><input id="${P}Port" type="number" min="1" max="65535" dir="ltr" value="${port ?? ''}" ${st.enabled ? 'disabled' : ''}>${btn(t('proto_save_port'), { kind: 'soft', sm: true, attrs: `id="${P}SavePort" ${st.enabled ? 'disabled' : ''}` })}</div>`, { hint: st.enabled ? t('proto_port_note') : '' })}
+    ${field(t('proto_port'), `<div class="inline-f"><input id="${P}Port" type="number" min="1" max="65535" dir="ltr" value="${port ?? ''}" ${st.enabled ? 'disabled' : ''}>${btn(t('proto_save_port'), { kind: 'soft', sm: true, attrs: `id="${P}SavePort" ${st.enabled ? 'disabled' : ''}` })}</div>`, { hint: st.enabled ? t('proto_port_note') : '' })}
     ${field(t('proto_egress'), `<select id="${P}Egress" ${st.available ? '' : 'disabled'}>${protoEgressOptionsHtml(st.egress)}</select>`)}
-    ${isWg ? field(t('proto_server_pubkey'), `<div class="inline-f"><input readonly dir="ltr" value="${esc(st.server_pubkey || '—')}">${btn(t('copy'), { kind: 'ghost', sm: true, icon: 'copy', iconOnly: true, attrs: `data-act="copyv" data-v="${esc(st.server_pubkey || '')}"` })}</div>`) : ''}
-    <div class="srv-meta">${isWg && typeof st.kernel === 'string' && st.kernel ? kv(t('proto_kernel'), st.kernel, { ltr: true }) : ''}${!isWg && st.proto ? kv(t('protocol'), String(st.proto).toUpperCase(), { ltr: true }) : ''}</div>
+    <div class="srv-meta">${st.proto ? kv(t('protocol'), String(st.proto).toUpperCase(), { ltr: true }) : ''}</div>
   </div>`;
 }
 ACT.copyv = (b) => copyText(b.dataset.v || '', b);
-function wgPeersHtml(wg, users) {
-  const peers = wg.peers || [];
-  if (!users.length) return emptyState(t('proto_no_users'), 'users');
-  return `<div class="tbl-wrap"><table class="tbl tbl-peers"><thead><tr><th>${esc(t('name'))}</th><th>${esc(t('proto_allowed_ip'))}</th><th>${esc(t('proto_handshake'))}</th><th>${esc(t('proto_rx'))}</th><th>${esc(t('proto_tx'))}</th><th>${esc(t('active'))}</th><th class="act"></th></tr></thead><tbody>
-    ${users.map((u) => {
-      const uid = String(u.id);
-      const p = peers.find((x) => String(x.user_id) === uid);
-      if (!p) return `<tr class="dim"><td><span class="un"><span class="ava">${initials(u.name)}</span>${esc(u.name)}</span></td><td colspan="5" class="muted">${esc(t('proto_no_peer'))}</td>
-        <td class="act">${btn(t('proto_create'), { kind: 'soft', sm: true, icon: 'plus', act: 'wgCreate', attrs: `data-uid="${esc(uid)}"` })}</td></tr>`;
-      const nm = p.name || u.name;
-      return `<tr><td><span class="un"><span class="ava ${p.last_handshake_s !== null && p.last_handshake_s !== undefined && p.last_handshake_s < 180 ? 'ava-on' : ''}">${initials(nm)}</span>${esc(nm)}</span></td>
-        <td>${code(p.allowed_ip || '—')}</td><td class="muted">${esc(fmtHandshake(p.last_handshake_s))}</td>
-        <td class="num" dir="ltr">${esc(fmtProtoBytes(p.rx_bytes))}</td><td class="num" dir="ltr">${esc(fmtProtoBytes(p.tx_bytes))}</td>
-        <td><span class="switch sm"><input type="checkbox" data-wgtoggle="${esc(uid)}" ${p.enabled ? 'checked' : ''} aria-label="${esc(t('active'))}"><i></i></span></td>
-        <td class="act"><span class="act-g">${btn(t('proto_qr'), { kind: 'ghost', sm: true, icon: 'qr', iconOnly: true, act: 'wgQr', attrs: `data-uid="${esc(uid)}" data-name="${esc(nm)}"` })}${menuBtn([
-          { icon: 'download', label: t('proto_download_conf'), run: () => wgDownload(uid, nm) },
-          '-', { icon: 'x', label: t('proto_revoke'), danger: true, run: () => wgRevoke(uid, nm) }])}</span></td></tr>`;
-    }).join('')}</tbody></table></div>`;
-}
 function ovpnUsersHtml(ov, users) {
   const recs = ov.users || [];
   if (!users.length) return emptyState(t('proto_no_users'), 'users');
@@ -2247,18 +2461,10 @@ function ovpnUsersHtml(ov, users) {
     }).join('')}</tbody></table></div>`;
 }
 function srvPanelBody(kind) {
-  const st = kind === 'wg' ? IB.wg : IB.ov;
-  const err = kind === 'wg' ? IB.wgErr : IB.ovErr;
+  const st = IB.ov;
+  const err = IB.ovErr;
   if (!st) return errorBox(err || t('proto_unavailable_hint'));
-  return `<div class="srv">${srvConfigHtml(kind, st)}<div class="srv-users"><h3 class="sub-h">${esc(t('proto_users'))}</h3>${kind === 'wg' ? wgPeersHtml(st, IB.users) : ovpnUsersHtml(st, IB.users)}</div></div>`;
-}
-async function protoSaveWg(patch) {
-  const cur = LAST_WG || {};
-  await api('POST', 'wg/config', {
-    enabled: patch.enabled !== undefined ? patch.enabled : !!cur.enabled,
-    listen_port: patch.listen_port !== undefined ? patch.listen_port : cur.listen_port,
-    egress: protoEgressToSend(patch.egress !== undefined ? patch.egress : cur.egress),
-  });
+  return `<div class="srv">${srvConfigHtml(kind, st)}<div class="srv-users"><h3 class="sub-h">${esc(t('proto_users'))}</h3>${ovpnUsersHtml(st, IB.users)}</div></div>`;
 }
 async function protoSaveOvpn(patch) {
   const cur = LAST_OVPN || {};
@@ -2269,9 +2475,9 @@ async function protoSaveOvpn(patch) {
   });
 }
 function bindSrv(kind) {
-  const P = kind === 'wg' ? 'wg' : 'ovpn';
-  const save = kind === 'wg' ? protoSaveWg : protoSaveOvpn;
-  const cur = kind === 'wg' ? LAST_WG : LAST_OVPN;
+  const P = 'ovpn';
+  const save = protoSaveOvpn;
+  const cur = LAST_OVPN;
   const sel = document.getElementById(P + 'Egress');
   if (sel && cur) { sel.value = protoEgressSelectValue(cur.egress); syncDD(sel); }
   const en = document.getElementById(P + 'Enable');
@@ -2286,47 +2492,24 @@ function bindSrv(kind) {
   const pb = document.getElementById(P + 'SavePort');
   if (pb) pb.addEventListener('click', async () => {
     const v = parseInt((document.getElementById(P + 'Port') || {}).value || '', 10);
-    if (!v || v < 1 || v > 65535) return toast(kind === 'wg' ? t('proto_listen_port') : t('proto_port'), true);
-    try { await save(kind === 'wg' ? { listen_port: v } : { port: v }); toast(t('saved')); refreshInbounds(true); }
+    if (!v || v < 1 || v > 65535) return toast(t('proto_port'), true);
+    try { await save({ port: v }); toast(t('saved')); refreshInbounds(true); }
     catch (err) { toast(err.message, true); }
   });
 }
 document.addEventListener('change', async (e) => {
-  const w = e.target.closest && e.target.closest('[data-wgtoggle]');
   const o = e.target.closest && e.target.closest('[data-ovpntoggle]');
-  if (w) {
-    try { await api('POST', `wg/peer/${encodeURIComponent(w.dataset.wgtoggle)}/toggle`, { enabled: w.checked }); toast(t('saved')); } catch (err) { toast(err.message, true); }
-    refreshInbounds(true);
-  } else if (o) {
+  if (o) {
     try { await api('POST', `ovpn/user/${encodeURIComponent(o.dataset.ovpntoggle)}/toggle`, { enabled: o.checked }); toast(t('saved')); } catch (err) { toast(err.message, true); }
     refreshInbounds(true);
   }
 });
-ACT.wgCreate = async (b) => {
-  b.disabled = true;
-  try { await api('POST', 'wg/peer', { user_id: b.dataset.uid }); toast(t('proto_created')); refreshInbounds(true); }
-  catch (err) { toast(err.message, true); b.disabled = false; }
-};
 ACT.ovpnCreate = async (b) => {
   // No dedicated create endpoint in the contract — toggle-enable provisions (as before).
   b.disabled = true;
   try { await api('POST', `ovpn/user/${encodeURIComponent(b.dataset.uid)}/toggle`, { enabled: true }); toast(t('proto_created')); refreshInbounds(true); }
   catch (err) { toast(err.message, true); b.disabled = false; }
 };
-ACT.wgQr = async (b) => {
-  try { const r = await api('GET', `wg/peer/${encodeURIComponent(b.dataset.uid)}/conf`); showWgQr(r.conf, b.dataset.name || b.dataset.uid); }
-  catch (err) { toast(err.message, true); }
-};
-async function wgDownload(uid, name) {
-  try { const r = await api('GET', `wg/peer/${encodeURIComponent(uid)}/conf`); downloadText(protoFileName(name, '-wireguard.conf'), r.conf); }
-  catch (err) { toast(err.message, true); }
-}
-async function wgRevoke(uid, name) {
-  const body = `<div class="cf-item"><b>${esc(name)}</b></div><p class="muted">${esc(t('proto_confirm_revoke_wg'))}</p>`;
-  if (!(await confirmModal({ title: t('proto_revoke'), bodyHtml: body, okText: t('proto_revoke'), danger: true }))) return;
-  try { await api('POST', `wg/peer/${encodeURIComponent(uid)}/revoke`); toast(t('proto_revoked')); refreshInbounds(true); }
-  catch (err) { toast(err.message, true); }
-}
 ACT.ovpnDl = async (b) => {
   try { const r = await api('GET', `ovpn/user/${encodeURIComponent(b.dataset.uid)}/ovpn`); downloadText(protoFileName(b.dataset.name, '-openvpn.ovpn'), r.ovpn); }
   catch (err) { toast(err.message, true); }
@@ -2343,13 +2526,13 @@ async function refreshInbounds(force) {
   const el = $('#view-inbounds');
   if (!el || !el.dataset.built) return;
   if (!force && isTyping(el)) return;
-  const [ex, eg, wg, ov, ur] = await Promise.all([tryProtoApi('exits'), tryProtoApi('protocols/egress'), tryProtoApi('wg/status'), tryProtoApi('ovpn/status'), tryProtoApi('users')]);
+  const [ex, eg, ov, ur, tr] = await Promise.all([tryProtoApi('exits'), tryProtoApi('protocols/egress'), tryProtoApi('ovpn/status'), tryProtoApi('users'), tryProtoApi('stats/traffic?days=30')]);
   if (!ex._err) { IB.exits = ex.exits || []; PROTOCOLS = ex.protocols || PROTOCOLS; LAST_EXITS = IB.exits; }
   PROTO_EGRESS = eg._err ? null : eg; IB.egErr = eg._err || null;
-  IB.wg = wg._err ? null : wg; IB.wgErr = wg._err || null; LAST_WG = IB.wg;
   IB.ov = ov._err ? null : ov; IB.ovErr = ov._err || null; LAST_OVPN = IB.ov;
   IB.users = ur._err ? [] : (ur.users || []); IB.usersErr = ur._err || null;
-  const snap = JSON.stringify([ex, eg, wg, ov, IB.users.map((u) => [u.id, u.name])]);
+  IB.traffic = tr._err ? null : (tr.traffic || null);
+  const snap = JSON.stringify([ex, eg, ov, IB.users.map((u) => [u.id, u.name]), (IB.traffic || {}).per_inbound]);
   if (!force && snap === IB.snap) return;
   const first = IB.snap === null;
   IB.snap = snap;
@@ -2363,7 +2546,7 @@ async function refreshInbounds(force) {
     fx.value = [...fx.options].some((o) => o.value === val) ? val : 'all';
     IB.filter.exit = fx.value; syncDD(fx);
   }
-  ['wg', 'ovpn'].forEach((k) => {
+  ['ovpn'].forEach((k) => {
     const b = document.querySelector(`#pnl-${k} .pnl-b`);
     if (!b) return;
     if (!force && isTyping(b)) return;
@@ -2371,7 +2554,7 @@ async function refreshInbounds(force) {
     enhanceSelects(b);
     bindSrv(k);
     const h = document.querySelector(`#pnl-${k} .pnl-sub`);
-    if (h) h.innerHTML = srvStatus(k === 'wg' ? IB.wg : IB.ov);
+    if (h) h.innerHTML = srvStatus(IB.ov);
   });
   const errs = [IB.egErr, IB.usersErr].filter(Boolean);
   const eb = document.getElementById('ibErr'); if (eb) eb.innerHTML = errs.map(errorBox).join('');
@@ -2394,7 +2577,6 @@ RENDER.inbounds = async function renderInbounds() {
         <div class="legend">${pill(t('ib_auto'), 'acc')}<span>${esc(t('ib_auto_hint'))}</span>${pill(t('ib_manual'), 'vio')}<span>${esc(t('ib_manual_hint'))}</span></div>` })}
       <div id="ibErr"></div>
       <div class="srv-grid">
-        ${panel({ id: 'wg', title: t('proto_wg'), ic: 'wg', collapsible: true, sub: '', body: skeleton(3, 34) })}
         ${panel({ id: 'ovpn', title: t('proto_ovpn'), ic: 'ovpn', collapsible: true, sub: '', body: skeleton(3, 34) })}
       </div>
       ${panel({ id: 'tgp', title: t('set_proxy'), ic: 'tg', collapsible: true, sub: `<span class="muted">${esc(t('proxy_sponsor_hint'))}</span>`, body: `<div id="proxyCreate"></div><div id="proxyList">${skeleton(2, 90)}</div>` })}
@@ -2410,15 +2592,14 @@ RENDER.inbounds = async function renderInbounds() {
 };
 POLL.inbounds = [() => { refreshInbounds(false); refreshProxyList(false); }, 5000];
 /* =====================================================================
-   v1.0.29 — per-inbound CDN front (Cloudflare) for VLESS/VMess · WS · TLS
-   (v1.0.30: also VLESS · XHTTP · TLS — its link uses xhttp packet-up).
+   v1.0.29 — per-inbound CDN front (Cloudflare) for VLESS/VMess · WS · TLS.
    PUT    exits/<id>/inbounds/<ib>/cdn  {host, port, address?} -> {inbound}
    DELETE exits/<id>/inbounds/<ib>/cdn                           -> {inbound}
    Only the subscription link changes (address:port, sni/host = cdn.host,
    remark + " — Cloudflare"); the Xray inbound itself is untouched.
    ===================================================================== */
 ICONS.cloud = '<path d="M7 18.5h10.5a4 4 0 00.6-7.95A6 6 0 006.4 9.6 4.5 4.5 0 007 18.5z"/>';
-const CDN_PROTOS = ['vless-ws-tls', 'vmess-ws-tls', 'vless-xhttp-tls'];
+const CDN_PROTOS = ['vless-ws-tls', 'vmess-ws-tls'];
 const CDN_PORTS = [443, 2053, 2083, 2087, 2096, 8443];
 const CDN_HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const CDN_IPV4_RE = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
@@ -2622,6 +2803,11 @@ function paintExitList(stagger) {
   if (chips) {
     const sts = ['all', 'up', 'searching', 'connecting', 'dirty', 'down'].filter((s) => s === 'all' || LAST_EXITS.some((e) => e.status === s));
     chips.innerHTML = sts.map((s) => `<button type="button" class="chipf ${EX.filter.st === s ? 'on' : ''}" data-act="exSt" data-s="${s}">${s === 'all' ? '' : `<i class="dot dot-${(STATUS_TONE[s] || ['mute'])[0]}"></i>`}${esc(s === 'all' ? t('all') : t(STATUS_TONE[s][1]))}<b dir="ltr">${s === 'all' ? LAST_EXITS.length : LAST_EXITS.filter((e) => e.status === s).length}</b></button>`).join('');
+  }
+  const hero = document.getElementById('cleanHero');
+  if (hero) {
+    const clean = LAST_EXITS.filter((e) => e.score === 0).length;
+    hero.innerHTML = LAST_EXITS.length ? `<div class="clean-hero">${icon('shield', 'ch-ic')}<b class="ch-n" dir="ltr">${clean}</b><div class="ch-tx"><span>${esc(t('clean_hero'))}</span><span class="muted">${esc(t('clean_hero_of'))} ${LAST_EXITS.length}</span></div><div class="ch-bar"><i style="width:${Math.round(clean / LAST_EXITS.length * 100)}%"></i></div></div>` : '';
   }
   withScroll(() => {
     if (!LAST_EXITS.length) { list.innerHTML = emptyState(t('no_exits_new'), 'exit'); return; }
@@ -2962,7 +3148,8 @@ async function renderExits() {
         actions: `<div class="seg" role="tablist">
           <button type="button" data-act="src" data-srctab="vpngate" role="tab">${icon('globe')}<span>VPN Gate</span></button>
           <button type="button" data-act="src" data-srctab="moo" role="tab">${icon('bolt')}<span>MooProxy</span></button>
-          <button type="button" data-act="src" data-srctab="custom" role="tab">${icon('file')}<span>${esc(t('custom_badge'))}</span></button></div>`,
+          <button type="button" data-act="src" data-srctab="custom" role="tab">${icon('file')}<span>${esc(t('custom_badge'))}</span></button>
+</div>`,
         body: `<div id="src-vpngate"></div><div id="src-moo" hidden></div>
           <div id="src-custom" hidden><div class="src-custom">${icon('file', 'big-ic')}<div><b>${esc(t('custom_exit'))}</b><p class="muted">${esc(t('custom_dirty_note'))}</p></div>${btn(t('custom_create'), { kind: 'pri', icon: 'plus', act: 'newCustom' })}</div></div>` })}
       ${panel({ id: 'exlist', title: t('exits'), ic: 'exit', count: '…', cls: 'pnl-flush',
@@ -2972,6 +3159,7 @@ async function renderExits() {
             <div class="search">${icon('search')}<input type="search" id="exSearch" data-search placeholder="${esc(t('search_exits'))}" autocomplete="off"></div>
           </div>
           <div class="chipbar" id="exStChips"></div>
+          <div id="cleanHero"></div>
           <div id="exitList">${skeleton(4, 40)}</div>` })}`;
     el.querySelector('#pnl-exlist .pnl-n').id = 'exCount';
     $('#exSearch').addEventListener('input', (e) => { EX.filter.q = e.target.value; paintExitList(false); });
@@ -3274,7 +3462,7 @@ function exportSharePng(u, qrCv) {
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.fillStyle = dark ? 'rgba(62,230,168,.10)' : 'rgba(10,143,98,.08)';
   g.beginPath(); g.arc(W * 0.85, 120, 260, 0, Math.PI * 2); g.fill();
-  const fg = dark ? '#e8ebf2' : '#16181d', mute = dark ? '#8a93a6' : '#5d6170', acc = dark ? '#3ee6a8' : '#0a8f62';
+  const fg = dark ? '#e8ebf2' : '#16181d', mute = dark ? '#8a93a6' : '#5d6170', acc = dark ? '#7c6cf0' : '#5a48d6';
   const font = getComputedStyle(document.body).fontFamily;
   g.direction = LANG === 'fa' ? 'rtl' : 'ltr';
   g.textAlign = 'center';
@@ -3392,6 +3580,8 @@ function udrInfoHtml(u) {
         <h3 class="sub-h">${icon('link')}${esc(t('sub_link'))}</h3>
         <div class="linkbox"><span class="linkbox-u" dir="ltr" title="${esc(u.sub_url)}">${esc(u.sub_url)}</span>
           ${btn(t('copy'), { kind: 'ghost', sm: true, icon: 'copy', act: 'copyv', attrs: `data-v="${esc(u.sub_url)}"` })}
+          ${btn(t('sub_clash'), { kind: 'ghost', sm: true, act: 'copyv', attrs: `data-v="${esc(u.sub_url)}?format=clash"` })}
+          ${btn(t('sub_singbox'), { kind: 'ghost', sm: true, act: 'copyv', attrs: `data-v="${esc(u.sub_url)}?format=singbox"` })}
           ${btn(t('share_card'), { kind: 'ghost', sm: true, icon: 'qr', act: 'shareUser', attrs: `data-uid="${esc(u.id)}"` })}
           <a class="btn btn-ghost btn-sm" href="${esc(u.sub_url)}" target="_blank" rel="noopener">${icon('ext')}<span class="btn-l">${esc(t('sub_open_page'))}</span></a></div>
       </div>
@@ -3585,6 +3775,7 @@ const SETTINGS_SECTIONS = [
   { id: 'automation', icon: 'refresh', key: 'set_automation', form: true },
   { id: 'hunting', icon: 'globe', key: 'set_hunting', form: true },
   { id: 'moo', icon: 'bolt', key: 'set_moo', form: true },
+  { id: 'routing', icon: 'swap', key: 'set_routing', form: true },
   { id: 'notify', icon: 'send', key: 'set_notify', form: true },
   { id: 'announce', icon: 'megaphone', key: 'set_announce', form: true },
   { id: 'appearance', icon: 'palette', key: 'set_appearance', form: true },
@@ -3651,6 +3842,29 @@ async function loadCountryPickers() {
   bindCountryPicker('vg', HUNT_SEL.vpngate);
   bindCountryPicker('moo', HUNT_SEL.moo);
 }
+/* ---- routing rules editor (v1.0.32) ----
+   ROUTING_RULES is the source of truth for the editor; it is sent
+   as-is in settingsPayload and re-sanitized server-side. */
+let ROUTING_RULES = [];
+function routingRuleRow(r, i) {
+  return `<div class="rule-row" data-i="${i}">
+    <select data-f="kind" aria-label="${esc(t('rule_kind'))}">${['domain', 'ip', 'geosite', 'geoip'].map((k) => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${esc(t('rule_' + k))}</option>`).join('')}</select>
+    <input data-f="value" dir="ltr" maxlength="253" autocomplete="off" spellcheck="false" placeholder="${esc(t('rule_value_ph'))}" value="${esc(r.value || '')}">
+    <select data-f="action" aria-label="${esc(t('rule_action'))}">${['direct', 'block'].map((a) => `<option value="${a}" ${r.action === a ? 'selected' : ''}>${esc(t('rule_' + a))}</option>`).join('')}</select>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="ruleDel" data-i="${i}" title="${esc(t('rule_del'))}">${icon('trash')}</button>
+  </div>`;
+}
+function renderRoutingRules() {
+  const box = document.getElementById('routingRules');
+  if (!box) return;
+  box.innerHTML = ROUTING_RULES.length ? ROUTING_RULES.map(routingRuleRow).join('') : `<p class="muted small">${esc(t('routing_rules_hint'))}</p>`;
+  box.querySelectorAll('.rule-row').forEach((row) => {
+    const i = parseInt(row.dataset.i, 10);
+    row.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('change', () => { ROUTING_RULES[i][el.dataset.f] = el.value; markDirty({ target: row }); }));
+    row.querySelector('[data-f="value"]').addEventListener('input', (ev) => { ROUTING_RULES[i].value = ev.target.value; markDirty({ target: row }); });
+  });
+}
+ACT.ruleDel = (b) => { ROUTING_RULES.splice(parseInt(b.dataset.i, 10), 1); renderRoutingRules(); markDirty({ target: b }); };
 
 /* ---- sections ---- */
 function secWrap(id, title, sub, body, o) {
@@ -3694,6 +3908,19 @@ function settingsHtml(s, lic) {
       ${field(t('moo_max_attempts'), num('sMooAttempts', s.moo_hunt_max_attempts || 60, 'min="1" max="200"'))}
       ${field(t('moo_max_mb'), num('sMooMaxMb', s.moo_hunt_max_mb || 5, 'min="0.1" step="0.5"'))}
       ${field(t('moo_traffic_cap'), num('sMooCap', s.moo_traffic_cap_mb ?? 400, 'min="0"'))}</div>`), { form: true }),
+    secWrap('routing', t('set_routing'), t('set_routing_sub'),
+      grp(t('presets'), `
+      ${toggleRow('presetAdblock', t('preset_adblock'), presetState(s).adblock, { hint: t('preset_adblock_hint') })}
+      ${toggleRow('presetIrdirect', t('preset_irdirect'), presetState(s).irdirect, { hint: t('preset_irdirect_hint') })}
+      ${toggleRow('presetAntileak', t('preset_antileak'), presetState(s).antileak, { hint: t('preset_antileak_hint') })}`, { ic: 'bolt' }) +
+      `<details class="adv"><summary>${esc(t('advanced'))}</summary>` +
+      grp(t('routing_rules'), `<div id="routingRules"></div>
+      <div class="row-a">${btn(t('rule_add'), { kind: 'soft', sm: true, icon: 'plus', attrs: 'id="ruleAdd"' })}</div>
+      <p class="hint">${esc(t('routing_rules_hint'))}</p>`, { ic: 'swap' }) +
+      grp(t('dns_servers'), `<div class="grid2">
+      ${field(t('dns_servers'), `<input id="sDnsServers" dir="ltr" value="${esc((s.dns_servers || []).join(', '))}" placeholder="1.1.1.1, 8.8.8.8" autocomplete="off">`, { hint: t('dns_servers_hint') })}
+      ${field(t('dns_strategy'), `<select id="sDnsStrategy">${['UseIP', 'UseIPv4', 'UseIPv6'].map((v) => `<option value="${v}" ${s.dns_query_strategy === v ? 'selected' : ''}>${v}</option>`).join('')}</select>`)}</div>`, { ic: 'globe' }) +
+      `</details>`, { form: true }),
     secWrap('notify', t('set_notify'), t('set_notify_sub'), grp('', `<div class="grid2">
       ${field(t('tg_token'), secretField('sTgTok', s.telegram_bot_token))}
       ${field(t('tg_chat'), `<input id="sTgChat" dir="ltr" value="${esc(s.telegram_chat_id)}">`)}</div>
@@ -3720,7 +3947,9 @@ function settingsHtml(s, lic) {
     secWrap('backup', t('backup'), '', grp('', `<div class="warnbox">${icon('alert')}<span>${esc(t('backup_hint'))}</span></div>
       <div class="row-a"><a class="btn btn-pri" href="${BASE}/api/backup/export">${icon('download')}<span class="btn-l">${esc(t('backup_export'))}</span></a>
       ${btn(t('backup_restore'), { kind: 'danger', icon: 'upload', attrs: 'id="bkRestore"' })}
-      <input type="file" id="bkFile" accept=".json,application/json" hidden></div>`)),
+      <input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+      <div class="grp-t" style="margin-top:14px">${esc(t('snapshots'))}</div>
+      <div id="snapList"><div class="muted">…</div></div>`)),
     secWrap('update', t('upd_title'), '', grp('', `<div id="updInfo" class="upd-info">${skeleton(1, 24)}</div><div class="grid2">
       ${field(t('upd_gh_owner'), `<input id="uOwner" dir="ltr" value="${esc(s.github_owner || '')}">`)}
       ${field(t('upd_gh_repo'), `<input id="uRepo" dir="ltr" value="${esc(s.github_repo || '')}">`)}
@@ -3759,6 +3988,9 @@ function settingsPayload() {
     moo_traffic_cap_mb: Math.max(0, parseInt($('#sMooCap').value || '400')),
     hunt_countries_vpngate: [...HUNT_SEL.vpngate].sort(),
     hunt_countries_moo: [...HUNT_SEL.moo].sort(),
+    routing_rules: ROUTING_RULES.map((r) => ({ id: r.id, kind: r.kind, value: String(r.value || '').trim(), action: r.action })),
+    dns_servers: $('#sDnsServers').value.split(',').map((x) => x.trim()).filter(Boolean),
+    dns_query_strategy: $('#sDnsStrategy').value,
     announcement: $('#sAnnText').value,
     show_announcement_config: $('#sAnnShow').checked,
     show_traffic_config: $('#sTrafficShow').checked,
@@ -3778,6 +4010,10 @@ function syncSettingsForm(s) {
   set('sMooPar', s.moo_hunt_parallel); set('sMooAttempts', s.moo_hunt_max_attempts);
   set('sMooMaxMb', s.moo_hunt_max_mb); set('sMooCap', s.moo_traffic_cap_mb);
   const mp = document.getElementById('sMooPass'); if (mp) mp.value = s.moo_proxy_pass || '';
+  const ds = document.getElementById('sDnsServers'); if (ds) ds.value = (s.dns_servers || []).join(', ');
+  const dq = document.getElementById('sDnsStrategy'); if (dq) dq.value = s.dns_query_strategy || 'UseIP';
+  ROUTING_RULES = Array.isArray(s.routing_rules) ? s.routing_rules.map((r) => ({ id: r.id || '', kind: r.kind || 'domain', value: r.value || '', action: r.action || 'direct' })) : [];
+  renderRoutingRules();
   set('sAnnText', s.announcement || ''); annPreview();
 }
 function annPreview() {
@@ -3801,6 +4037,14 @@ ACT.discardSettings = () => {
   RENDER.settings();
 };
 
+function presetState(s) {
+  const ids = new Set(((s && s.routing_rules) || []).map((r) => r.id));
+  return {
+    adblock: ids.has('preset-adblock'),
+    irdirect: ids.has('preset-ir-dom') && ids.has('preset-ir-ip'),
+    antileak: ((s && s.dns_servers) || []).join(',') === '1.1.1.1,8.8.8.8',
+  };
+}
 RENDER.settings = async function renderSettings() {
   const el = $('#view-settings');
   const sec = ROUTE.sub || SET_SEC || 'general';
@@ -3810,6 +4054,7 @@ RENDER.settings = async function renderSettings() {
   SETTINGS = s;
   HUNT_SEL.vpngate = new Set(Array.isArray(s.hunt_countries_vpngate) ? s.hunt_countries_vpngate : []);
   HUNT_SEL.moo = new Set(Array.isArray(s.hunt_countries_moo) ? s.hunt_countries_moo : []);
+  ROUTING_RULES = Array.isArray(s.routing_rules) ? s.routing_rules.map((r) => ({ id: r.id || '', kind: r.kind || 'domain', value: r.value || '', action: r.action || 'direct' })) : [];
   let lic = null;
   try { lic = (await api('GET', 'license')).license; } catch (e) {}
   el.dataset.built = '1';
@@ -3819,6 +4064,19 @@ RENDER.settings = async function renderSettings() {
   </div>
   <div class="savebar" id="saveBar"><span class="savebar-t"><i class="savebar-dot"></i>${esc(t('unsaved'))}</span>${btn(t('discard'), { kind: 'ghost', sm: true, act: 'discardSettings' })}${btn(t('save'), { kind: 'pri', sm: true, icon: 'check', act: 'saveSettings' })}</div>`;
   enhanceSelects(el);
+  renderRoutingRules();
+  const ruleAdd = document.getElementById('ruleAdd');
+  if (ruleAdd) ruleAdd.addEventListener('click', () => { ROUTING_RULES.push({ id: Math.random().toString(36).slice(2, 10), kind: 'domain', value: '', action: 'direct' }); renderRoutingRules(); markDirty({ target: ruleAdd }); });
+  [['presetAdblock', 'adblock'], ['presetIrdirect', 'irdirect'], ['presetAntileak', 'antileak']].forEach(([pid, pname]) => {
+    const pel = document.getElementById(pid);
+    if (pel) pel.addEventListener('change', async () => {
+      try {
+        const r = await api('POST', 'routing/preset', { preset: pname, enabled: pel.checked });
+        if (r.settings) syncSettingsForm(r.settings);
+        toast(t('saved'));
+      } catch (err) { pel.checked = !pel.checked; toast(err.message, true); }
+    });
+  });
   el.addEventListener('input', markDirty);
   const annI = document.getElementById('sAnnText'); if (annI) annI.addEventListener('input', annPreview);
   el.addEventListener('change', markDirty);
@@ -3847,6 +4105,17 @@ RENDER.settings = async function renderSettings() {
     catch (err) { toast(err.message, true); }
   });
   $('#bkRestore').addEventListener('click', () => $('#bkFile').click());
+  api('GET', 'backup/list').then((r) => {
+    const box = document.getElementById('snapList');
+    if (!box) return;
+    const snaps = r.snapshots || [];
+    box.innerHTML = snaps.length ? snaps.map((sn) => `<div class="kv"><span dir="ltr">${esc(sn.name)}</span><span>${fmtBytes(sn.size)} <button class="btn btn-ghost btn-sm" data-snap="${esc(sn.name)}">${esc(t('snapshot_restore'))}</button></span></div>`).join('') : `<div class="muted">${esc(t('snapshots_empty'))}</div>`;
+    box.querySelectorAll('[data-snap]').forEach((b) => b.addEventListener('click', async () => {
+      if (!(await confirmModal({ title: t('snapshots'), bodyHtml: `<div class="cf-item">${icon('file')}<b dir="ltr">${esc(b.dataset.snap)}</b></div><p class="muted">${esc(t('snapshot_confirm'))}</p>`, okText: t('snapshot_restore'), danger: true }))) return;
+      try { await api('POST', 'backup/restore-snapshot', { name: b.dataset.snap }); toast(t('backup_restarting')); waitForServerThenReload(); }
+      catch (err) { toast(err.message, true); }
+    }));
+  }).catch(() => {});
   $('#bkFile').addEventListener('change', async (ev) => {
     ev.stopPropagation();
     const f = ev.target.files[0]; ev.target.value = '';
@@ -3913,8 +4182,6 @@ async function renderApi() {
     ['POST', '/api/proxy/<id>/start'], ['POST', '/api/proxy/<id>/stop'], ['POST', '/api/proxy/<id>/restart'],
     ['POST', '/api/proxy/<id>/delete'], ['POST', '/api/proxy/<id>/tag'], ['GET', '/api/proxy/<id>/stats'],
     ['GET', '/api/protocols/egress'],
-    ['GET', '/api/wg/status'], ['POST', '/api/wg/config'], ['POST', '/api/wg/peer'],
-    ['GET', '/api/wg/peer/<user_id>/conf'], ['POST', '/api/wg/peer/<user_id>/toggle'], ['POST', '/api/wg/peer/<user_id>/revoke'],
     ['GET', '/api/ovpn/status'], ['POST', '/api/ovpn/config'],
     ['GET', '/api/ovpn/user/<user_id>/ovpn'], ['POST', '/api/ovpn/user/<user_id>/toggle'], ['POST', '/api/ovpn/user/<user_id>/revoke'],
     ['POST', '/api/exits/custom'], ['POST', '/api/exits/<id>/custom-config'],
@@ -4215,6 +4482,170 @@ RENDER.logs = async function renderLogs() {
   await refreshLogs(true);
 };
 POLL.logs = [() => refreshLogs(false), 5000];
+/* ---------------- clean pool (v1.0.33) ---------------- */
+const PL = { data: null };
+
+function poolScoreTxt(e) {
+  const parts = [];
+  if (e.exit_ip) parts.push(esc(e.exit_ip));
+  if (e.score !== null && e.score !== undefined) {
+    parts.push(esc(t('pool_score')) + ' ' + e.score + (e.score_src === 'hunter' ? ' 🕐' : ''));
+  }
+  return parts.join(' · ');
+}
+
+RENDER.pool = async function renderPool() {
+  const el = $('#view-pool');
+  if (!el.dataset.built) {
+    el.dataset.built = '1';
+    el.innerHTML = panel({ id: 'pool', title: t('pool_title'), ic: 'database', cls: 'pnl-flush',
+      sub: `<span class="muted">${esc(t('pool_sub'))}</span>`,
+      body: `<div class="lg-sum" id="plStats"></div>
+        <div class="pool-grid">
+          <div class="pool-card">
+            <h4>${esc(t('pool_import_t'))}</h4>
+            <input type="text" id="plCountry" placeholder="${esc(t('pool_country_ph'))}">
+            <textarea id="plLinks" rows="6" dir="ltr" placeholder="${esc(t('pool_links_ph'))}"></textarea>
+            <label class="pool-file">${esc(t('pool_file'))}<input type="file" id="plFile" accept=".txt,text/plain" hidden></label>
+            <label class="pool-force"><input type="checkbox" id="plForce"> ${esc(t('pool_force'))}</label>
+            <button class="btn btn-pri btn-sm" data-act="import">${esc(t('pool_import_btn'))}</button>
+            <button class="btn btn-soft btn-sm" data-act="upstream">${esc(t('pool_upstream_btn'))}</button>
+          </div>
+          <div class="pool-card">
+            <h4>${esc(t('pool_sources_t'))}</h4>
+            <input type="text" id="plSrcName" placeholder="${esc(t('pool_src_name_ph'))}">
+            <input type="text" id="plSrcUrl" dir="ltr" placeholder="${esc(t('pool_src_url_ph'))}">
+            <button class="btn btn-pri btn-sm" data-act="addsrc">${esc(t('pool_src_add'))}</button>
+            <div id="plSources"></div>
+          </div>
+        </div>
+        <div id="plGroups">${skeleton(3, 40)}</div>` });
+    el.addEventListener('change', (ev) => {
+      if (ev.target.id === 'plFile' && ev.target.files && ev.target.files[0]) {
+        ev.target.files[0].text().then((tx) => { const ta = $('#plLinks'); if (ta) ta.value = tx; });
+      }
+    });
+    el.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-act]');
+      if (!b) return;
+      const act = b.dataset.act;
+      try {
+        if (act === 'import') {
+          const r = await api('POST', 'pool/import', {
+            country: $('#plCountry').value, text: $('#plLinks').value,
+            force: $('#plForce').checked });
+          toast(LANG === 'en' ? (r.en || 'Imported') : (r.fa || 'وارد شد'));
+          $('#plLinks').value = '';
+        } else if (act === 'upstream') {
+          const firstLink = $('#plLinks').value.split('\n').map((x) => x.trim()).filter(Boolean)[0] || '';
+          await api('POST', 'pool/upstream', { country: $('#plCountry').value, url: firstLink });
+          toast(t('pool_upstream_done'));
+          $('#plLinks').value = '';
+        } else if (act === 'addsrc') {
+          await api('POST', 'pool/sources', { name: $('#plSrcName').value, url: $('#plSrcUrl').value });
+          $('#plSrcName').value = ''; $('#plSrcUrl').value = '';
+        } else if (act === 'activate') {
+          await api('POST', 'pool/activate', { entry_id: b.dataset.id });
+        } else if (act === 'delentry') {
+          await api('POST', 'pool/entries/delete', { entry_id: b.dataset.id });
+        } else if (act === 'testsrc') {
+          await api('POST', 'pool/sources/test', { source_id: b.dataset.id });
+          toast(t('pool_testing'));
+        } else if (act === 'delsrc') {
+          await api('POST', 'pool/sources/delete', { source_id: b.dataset.id });
+        }
+      } catch (e) { toast(e.message, true); }
+      refreshPool();
+    });
+  }
+  await refreshPool();
+};
+POLL.pool = [() => refreshPool(), 10000];
+
+async function refreshPool() {
+  const g = document.getElementById('plGroups');
+  if (!g) return;
+  let d;
+  try { d = await api('GET', 'pool'); } catch (e) { return; }
+  PL.data = d;
+  const st = document.getElementById('plStats');
+  if (st) st.innerHTML = `${esc(t('pool_total'))}: <b>${d.counts.total}</b> · ${esc(t('pool_ready'))}: <b>${d.counts.ready}</b> · ${esc(t('pool_used'))}: <b>${d.counts.used}</b> · ${esc(t('pool_bad'))}: <b>${d.counts.bad}</b>`;
+  const src = document.getElementById('plSources');
+  if (src) {
+    src.innerHTML = (d.sources || []).map((s) => {
+      const j = s.job || {};
+      const stat = j.running
+        ? `${esc(t('pool_testing'))} ${j.tested || 0} · ${esc(t('pool_tested_added'))}: ${j.added || 0}`
+        : (j.error ? esc(j.error)
+          : (j.finished ? `${esc(t('pool_tested_added'))}: ${j.tested || 0}/${j.added || 0}` : ''));
+      return `<div class="pool-src"><div class="pool-src-main"><b>${esc(s.name || '')}</b> <span class="muted" dir="ltr">${esc(s.url)}</span><div class="muted">${stat}</div></div>
+        <button class="btn btn-ghost btn-sm" data-act="testsrc" data-id="${s.id}">${esc(t('pool_test'))}</button>
+        <button class="btn btn-ghost btn-sm" data-act="delsrc" data-id="${s.id}">${esc(t('pool_delete'))}</button></div>`;
+    }).join('') || '<div class="muted">—</div>';
+  }
+  if (!d.groups.length) {
+    g.innerHTML = `<div class="muted" style="padding:14px">${esc(t('pool_empty'))}</div>`;
+    return;
+  }
+  g.innerHTML = d.groups.map((gr) => `
+    <div class="pool-group">
+      <div class="pool-ghead">${flagImg(gr.cc)}<b>${esc(gr.country_name || gr.cc)}</b>
+        <span class="muted">${esc(t('pool_ready'))}: ${gr.ready} · ${esc(t('pool_used'))}: ${gr.used} · ${esc(t('pool_bad'))}: ${gr.bad}</span></div>
+      ${gr.entries.slice(0, 60).map((e) => `
+        <div class="pool-row">
+          <span class="pool-proto">${esc(e.proto)}</span>
+          <span class="pool-link" dir="ltr" title="${esc(e.link)}">${esc(e.link.slice(0, 64))}…</span>
+          <span class="muted" title="${e.score_src === 'hunter' ? esc(t('pool_score_hunter')) : ''}">${poolScoreTxt(e)}</span>
+          <span class="chipf ${e.status === 'ready' ? 'on' : ''}">${esc(t('pool_st_' + e.status))}</span>
+          ${e.force ? `<span class="chipf">${esc(t('pool_unclean'))}</span>` : ''}
+          ${e.status === 'ready' ? `<button class="btn btn-pri btn-sm" data-act="activate" data-id="${e.id}">${esc(t('pool_activate'))}</button>` : ''}
+          ${e.status !== 'used' ? `<button class="btn btn-ghost btn-sm" data-act="delentry" data-id="${e.id}">${esc(t('pool_delete'))}</button>` : ''}
+        </div>`).join('')}
+      ${gr.entries.length > 60 ? `<div class="muted">… +${gr.entries.length - 60}</div>` : ''}
+    </div>`).join('');
+}
+
+/* ---------------- health view (v1.0.39) ---------------- */
+RENDER.health = async function renderHealth() {
+  const el = $('#view-health');
+  el.innerHTML = panel({ id: 'health', title: t('health_title'), ic: 'shield', sub: `<span class="muted">${esc(t('health_sub'))}</span>`, body: `<div id="healthBody">${skeleton(4, 42)}</div>` });
+  const d = (await api('GET', 'health')).health;
+  const dot = (on) => `<b style="color:var(${on ? '--ok' : '--bad'})">${on ? esc(t('h_ok')) : esc(t('h_bad'))}</b>`;
+  const svc = Object.entries(d.services).map(([u, on]) => kv(u, dot(on), { ltr: true, raw: true })).join('');
+  const bySt = Object.entries(d.exits_by_status).map(([k, v]) => `${esc(k)}: ${v}`).join(' · ');
+  const evs = (d.events || []).map((e) => `<div class="kv"><span class="kv-k">${esc(relTime(e.ts))}</span><span class="kv-v">${esc(e.text)}</span></div>`).join('') || `<div class="muted">${esc(t('h_no_events'))}</div>`;
+  $('#healthBody').innerHTML = `
+    <div class="grid2">
+      ${grp(t('h_services'), svc, { ic: 'server' })}
+      ${grp(t('h_stats'), `
+        ${kv(t('h_disk'), `${d.disk.used_pct}% · ${fmtBytes(d.disk.free)}`)}
+        ${kv(t('h_cert'), d.cert_days_left === null ? '—' : `${d.cert_days_left} ${esc(t('h_cert_days'))}`)}
+        ${kv(t('nav_exits'), `${d.exits_total} (${bySt})`, { raw: true })}
+        ${kv(t('nav_users'), String(d.users_total))}
+        ${kv(t('nav_pool'), `${d.pool.total} · ${esc(t('pool_ready'))}: ${d.pool.ready} · ${esc(t('pool_used'))}: ${d.pool.used} · ${esc(t('pool_bad'))}: ${d.pool.bad}`, { raw: true })}
+        ${kv(t('h_telegram'), d.telegram_configured ? esc(t('h_configured')) : esc(t('h_not_configured')))}`, { ic: 'database' })}
+    </div>
+    ${grp(t('h_configs'), `
+      ${kv('Xray', dot(d.xray_test_ok), { raw: true })}${kv('sing-box', dot(d.singbox_test_ok), { raw: true })}
+      <div class="row-a">${btn(t('preview_btn'), { kind: 'soft', sm: true, icon: 'eye', attrs: 'id="cfgPreview"' })}</div>
+      <div id="previewOut"></div>`, { ic: 'shield' })}
+    ${grp(t('h_events'), evs, { ic: 'logs' })}`;
+  const pb = document.getElementById('cfgPreview');
+  if (pb) pb.addEventListener('click', async () => {
+    const out = document.getElementById('previewOut');
+    out.innerHTML = `<div class="loading-line"><span class="spin"></span></div>`;
+    try {
+      const pv = (await api('POST', 'config/preview', {})).preview;
+      out.innerHTML = `${kv(t('preview_test'), dot(pv.xray_test_ok), { raw: true })}
+        ${kv('Xray outbounds', `${pv.live_outbounds} → ${pv.xray_outbounds}`, { ltr: true })}
+        ${kv('sing-box outbounds', String(pv.singbox_outbounds), { ltr: true })}
+        ${pv.added.length ? kv(t('preview_added'), pv.added.join(', '), { ltr: true }) : ''}
+        ${pv.removed.length ? kv(t('preview_removed'), pv.removed.join(', '), { ltr: true }) : ''}
+        ${!pv.added.length && !pv.removed.length ? `<div class="muted">${esc(t('preview_none'))}</div>` : ''}`;
+    } catch (err) { out.innerHTML = ''; toast(err.message, true); }
+  });
+};
+
 /* ---------------- brand + boot ---------------- */
 function brandMark() {
   // "exit aperture": a doorway made of signal arcs
@@ -4240,6 +4671,7 @@ function authArt() {
 function boot() {
   $$('[data-brand]').forEach((el) => { el.innerHTML = brandMark(); });
   const art = $('#authArt'); if (art) art.innerHTML = authArt();
+  auroraInit();
   $$('[data-ic]').forEach((el) => { el.innerHTML = icon(el.dataset.ic); });
   if (localStorage.getItem('cp_rail') === 'mini') $('#app').classList.add('rail-mini');
   bindAuth();

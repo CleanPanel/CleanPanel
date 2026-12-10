@@ -2,24 +2,28 @@
 
 CleanPanel is an all-in-one, self-hosted server management panel with a web dashboard for managing users, traffic and services on your own server.
 
-Current version: **v1.0.30**
+Current version: **v1.1.1**
 
 📖 [نسخه فارسی](docs/README-fa.md)
 
 ## Features
 
 - **Multiple locations from one VPS**: clean exits in many countries from a single server
+- **Clean Pool**: a reservoir of verified-clean configs by country, with
+  ready reserves; degraded or long-down exits are replaced automatically
 - **Telegram proxy** with sponsored proxy support
-- **OpenVPN** and **WireGuard** support
+- **OpenVPN** support
 - User management: create, edit, enable, disable and remove users
 - Traffic and quota management per user
 - Time limits and expiry dates per user
 - Inbound management: create, edit and remove inbounds
-- Subscription management for users
+- Subscription management for users (base64, Clash and sing-box formats)
 - Announcements for users from the dashboard
-- Cloudflare inbounds (WebSocket and XHTTP/TLS)
+- Cloudflare inbounds (WebSocket and XHTTP/TLS), VLESS Reality, Trojan
+- Routing presets: ad-blocking, direct domestic sites, anti-leak DNS
+- Health page, event log, config preview, backup snapshots with restore
 - Create an inbound from a link
-- Modern web dashboard with traffic statistics
+- Modern web dashboard (Persian + English) with traffic statistics
 
 
 ## What's open

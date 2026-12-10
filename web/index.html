@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0d11">
 <meta name="color-scheme" content="dark light">
 <title>Clean Exit Panel</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='11' fill='%230b0d11'/%3E%3Cpath d='M9 30V14.5a11 11 0 0122 0V30' fill='none' stroke='%233ee6a8' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M13 30V15a7 7 0 0114 0v15' fill='none' stroke='%239d8cff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='22' r='2.6' fill='%233ee6a8'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='11' fill='%230b0d11'/%3E%3Cpath d='M9 30V14.5a11 11 0 0122 0V30' fill='none' stroke='%237c6cf0' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M13 30V15a7 7 0 0114 0v15' fill='none' stroke='%239d8cff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='22' r='2.6' fill='%237c6cf0'/%3E%3C/svg%3E">
 <script>
   // apply theme/density before first paint (no flash)
   (function () {
@@ -24,21 +24,20 @@
 <body class="cp-app font-vazirmatn">
 
 <!-- ============ auth ============ -->
-<div id="authView" class="auth" hidden>
-  <div class="auth-art">
-    <div id="authArt" class="art"></div>
-    <div class="auth-claim">
+<div id="authView" class="auth2" hidden>
+  <img class="auth2-bg" src="static/aurora-bg.png" alt="" aria-hidden="true">
+  <canvas id="auroraCanvas" class="auth2-fx" aria-hidden="true"></canvas>
+  <div class="auth2-tools">
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" data-act="theme" data-theme-ic></button>
+    <button type="button" class="btn btn-ghost btn-sm lang-btn" data-act="lang"><span data-ic="lang"></span><span data-lang-lbl>EN</span></button>
+  </div>
+  <div class="auth2-center">
+    <div class="auth2-claim">
       <span class="brand-mk lg" data-brand></span>
       <h1 data-i18n="panel_name">پنل خروجی تمیز</h1>
       <p data-i18n="auth_tagline"></p>
     </div>
-  </div>
-  <div class="auth-side">
-    <div class="auth-tools">
-      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-act="theme" data-theme-ic></button>
-      <button type="button" class="btn btn-ghost btn-sm lang-btn" data-act="lang"><span data-ic="lang"></span><span data-lang-lbl>EN</span></button>
-    </div>
-    <div class="auth-card">
+    <div class="auth2-card" id="authCard">
       <div class="auth-head"><span class="brand-mk" data-brand></span><div><b>Clean Exit</b><small data-i18n="auth_welcome"></small></div></div>
       <form id="setupForm" class="form" hidden autocomplete="on">
         <p class="muted" data-i18n="setup_hint"></p>
@@ -84,8 +83,10 @@
         <section id="view-overview" class="view" hidden></section>
         <section id="view-inbounds" class="view" hidden></section>
         <section id="view-exits" class="view" hidden></section>
+        <section id="view-pool" class="view" hidden></section>
         <section id="view-users" class="view" hidden></section>
         <section id="view-logs" class="view" hidden></section>
+        <section id="view-health" class="view" hidden></section>
         <section id="view-settings" class="view" hidden></section>
       </main>
     </div>
