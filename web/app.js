@@ -95,10 +95,10 @@ const STR = {
     custom_badge: 'سفارشی', custom_dirty_note: 'در صورت کثیف شدن، خروجی سفارشی به‌صورت خودکار حذف می‌شود',
     custom_replace: 'جایگزینی کانفیگ', custom_apply: 'اعمال و بررسی', custom_creating: 'در حال ساخت و بررسی…',
     custom_replaced: 'کانفیگ جایگزین و بررسی شد',
-    lic_title: 'قفل سراسری پنل‌ها', lic_all: 'قفل همه پنل‌ها',
-    lic_note: 'با فعال‌کردن این قفل، همه پنل‌های نصب‌شده از این نسخه (به‌جز همین پنل اصلی) قفل می‌شوند: ورود بسته، اشتراک‌ها و اینباند خروجی‌ها غیرفعال — تا وقتی قفل را از همین‌جا بردارید.',
-    lic_status: 'وضعیت لایسنس', lic_on: 'قفل است', lic_off: 'باز است', lic_checked: 'آخرین بررسی',
-    lic_unreachable: 'سرور لایسنس در دسترس نیست — پنل باز می‌ماند', lic_locked_msg: 'این پنل توسط مالک قفل شده است',
+    lic_title: 'لایسنس', lic_all: 'فعال‌سازی لایسنس',
+    lic_note: 'پنل برای فعال‌سازی و بررسی لایسنس به سرور لایسنس وصل می‌شود. شناسه تصادفی نصب، نسخه، کشور سرور و حجم تجمیعی آپلود/دانلود برای آمار ثبت می‌شود؛ اطلاعات کاربر، کانفیگ یا محتوای ترافیک ارسال نمی‌شود. لغو لایسنس باعث توقف پنل می‌شود.',
+    lic_status: 'وضعیت لایسنس', lic_on: 'لایسنس قطع شد', lic_off: 'فعال است', lic_checked: 'آخرین بررسی', lic_key: 'کلید لایسنس',
+    lic_unreachable: 'سرور لایسنس در دسترس نیست — مهلت آفلاین فعال است', lic_locked_msg: 'لایسنس قطع شد',
         gate_title: 'خروجی جدید — VPN Gate',
     moo_title: 'MooProxy — IP رزیدنشال', moo_badge: 'MooProxy',
     moo_not_configured: 'حساب MooProxy تنظیم نشده — از تنظیمات یوزر و رمز پروکسی را وارد و فعال کنید',
@@ -313,10 +313,10 @@ const STR = {
     custom_badge: 'Custom', custom_dirty_note: 'If it goes dirty, the custom exit is deleted automatically',
     custom_replace: 'Replace config', custom_apply: 'Apply & verify', custom_creating: 'Creating & verifying…',
     custom_replaced: 'Config replaced & verified',
-    lic_title: 'Global panel lock', lic_all: 'Lock all panels',
-    lic_note: 'Turning this on locks every installed panel of this version (except this master): logins, subscriptions and exit inbounds are disabled until you release the lock here.',
-    lic_status: 'License status', lic_on: 'Locked', lic_off: 'Unlocked', lic_checked: 'Last check',
-    lic_unreachable: 'License server unreachable — panel stays open', lic_locked_msg: 'This panel has been locked by its owner',
+    lic_title: 'License', lic_all: 'Activate license',
+    lic_note: 'The panel contacts the license server for activation and checks. A random install id, version, server country and aggregate upload/download volume are recorded for statistics; no user data, configs or traffic content are sent. Revoking the license stops the panel.',
+    lic_status: 'License status', lic_on: 'License revoked', lic_off: 'Active', lic_checked: 'Last check', lic_key: 'License key',
+    lic_unreachable: 'License server unreachable — offline grace applies', lic_locked_msg: 'License revoked',
         gate_title: 'New exit — VPN Gate',
     moo_title: 'MooProxy — Residential IP', moo_badge: 'MooProxy',
     moo_not_configured: 'MooProxy account not configured — enter the proxy user and password in Settings and enable it',
@@ -476,7 +476,7 @@ Object.assign(STR.fa, {
   udr_tab_info: 'اطلاعات', udr_tab_sub: 'ساب', udr_open: 'جزئیات کاربر',
   dirty_skip: 'رد کردن نودهای کثیف (دقیقه)', dirty_skip_hint: 'نودی که خروجی‌اش کثیف تأیید شده، در این مدت در همه شکارها آخر صف می‌رود · ۰ = خاموش (رفتار قبلی)',
   telemetry_title: 'آمار نصب ناشناس', telemetry_on: 'ارسال آمار نصب ناشناس',
-  telemetry_hint: 'روزی یک بار فقط یک شناسه تصادفی و شماره نسخه پنل فرستاده می‌شود — نه IP کاربران، نه دامنه، نه خروجی‌ها و نه هیچ اطلاعات دیگری.',
+  telemetry_hint: 'آمار ناشناس جدا از لایسنس است و پیش‌فرض خاموش است. آمار لایسنس شامل کشور سرور و حجم تجمیعی آپلود/دانلود است.',
   inst_title: 'نصب‌های پنل', inst_sub: 'شمارش ناشناس — بدون IP و بدون دسترسی به پنل‌ها', inst_24h: 'فعال ۲۴ ساعت', inst_7d: 'فعال ۷ روز', inst_30d: 'فعال ۳۰ روز', inst_total: 'کل دیده‌شده', inst_by_ver: 'نسخه‌ها (۳۰ روز):',
   set_announce: 'اطلاعیه همگانی', set_announce_sub: 'یک پیام برای همه کاربران — آخرِ لیست کانفیگ‌های اشتراک و بالای صفحه اشتراک',
   ann_text: 'متن اطلاعیه', ann_hint: 'خالی = بدون اطلاعیه · حداکثر ۲۰۰ کاراکتر، یک خط',
@@ -570,7 +570,7 @@ Object.assign(STR.en, {
   udr_tab_info: 'Details', udr_tab_sub: 'Subscription', udr_open: 'User details',
   dirty_skip: 'Skip dirty nodes (minutes)', dirty_skip_hint: 'A node whose exit was verified dirty goes to the end of every hunt queue for this long · 0 = off (old behaviour)',
   telemetry_title: 'Anonymous install stats', telemetry_on: 'Send anonymous install stats',
-  telemetry_hint: 'Once a day only a random id and the panel version are sent — no user IPs, no domain, no exits, nothing else.',
+  telemetry_hint: 'Anonymous telemetry is separate from licensing and off by default. License statistics include server country and aggregate upload/download volume.',
   inst_title: 'Panel installs', inst_sub: 'anonymous count — no IPs, no access to the panels', inst_24h: 'Active 24h', inst_7d: 'Active 7 days', inst_30d: 'Active 30 days', inst_total: 'Total seen', inst_by_ver: 'Versions (30 days):',
   set_announce: 'Global announcement', set_announce_sub: 'One message for every user — at the end of the subscription config list and the top of the subscription page',
   ann_text: 'Announcement text', ann_hint: 'Empty = no announcement · max 200 characters, one line',
@@ -3875,9 +3875,7 @@ function secWrap(id, title, sub, body, o) {
 function grp(title, body, o) { o = o || {}; return `<div class="grp">${title ? `<div class="grp-t">${o.ic ? icon(o.ic) : ''}${esc(title)}</div>` : ''}<div class="grp-b">${body}</div></div>`; }
 function num(id, v, attrs) { return `<input id="${id}" type="number" dir="ltr" value="${esc(v)}" ${attrs || ''}>`; }
 function settingsHtml(s, lic) {
-  const licHtml = !lic ? '' : lic.master
-    ? grp(t('lic_title'), `<p class="muted">${esc(t('lic_note'))}</p>${toggleRow('licToggle', t('lic_all'), lic.all_locked, { cls: 'trow-danger' })}`, { ic: 'lock' })
-    : grp(t('lic_status'), `<div class="kvs">${kv(t('status'), lic.locked ? t('lic_on') : t('lic_off'))}${kv(t('lic_checked'), lic.checked_ts ? relTime(lic.checked_ts) : '—')}${lic.reachable === false ? `<span class="muted">${esc(t('lic_unreachable'))}</span>` : ''}</div>`, { ic: 'lock' });
+  const licHtml = !lic ? '' : grp(t('lic_title'), `<p class="muted">${esc(t('lic_note'))}</p><div class="kvs">${kv(t('status'), lic.locked ? t('lic_on') : t('lic_off'))}${kv(t('lic_checked'), lic.checked_ts ? relTime(lic.checked_ts) : '—')}${lic.reachable === false ? `<span class="muted">${esc(t('lic_unreachable'))}</span>` : ''}</div>${field(t('lic_key'), `<input id="licKey" dir="ltr" autocomplete="off" placeholder="CP-XXXX-XXXX-XXXX-XXXX">`)}<div class="row-a">${btn(t('lic_all'), { kind: 'pri', sm: true, icon: 'key', attrs: 'id="licActivate"' })}</div>`, { ic: 'lock' });
   return [
     secWrap('general', t('set_general'), t('set_general_sub'), grp('', `<div class="grid2">
       ${field(t('target_score'), num('sTarget', s.target_score))}
@@ -3958,7 +3956,7 @@ function settingsHtml(s, lic) {
       <div class="row-a">${btn(t('upd_save_src'), { kind: 'soft', sm: true, icon: 'check', attrs: 'id="uSaveSrc"' })}${btn(t('upd_check'), { kind: 'soft', sm: true, icon: 'refresh', attrs: 'id="uCheck"' })}${btn(t('upd_now'), { kind: 'pri', sm: true, icon: 'download', attrs: 'id="uApply" hidden' })}</div>
       <div id="updResult"></div>`) +
       // v1.0.24: anonymous install counter (saved on toggle, not via the save bar)
-      grp(t('telemetry_title'), `${toggleRow('sTelemetry', t('telemetry_on'), s.telemetry_enabled !== false, { hint: t('telemetry_hint') })}`, { ic: 'signal' })),
+      grp(t('telemetry_title'), `${toggleRow('sTelemetry', t('telemetry_on'), s.telemetry_enabled === true, { hint: t('telemetry_hint') })}`, { ic: 'signal' })),
   ].join('');
 }
 function settingsPayload() {
@@ -4083,13 +4081,13 @@ RENDER.settings = async function renderSettings() {
   // appearance (local, instant — not part of the save bar)
   $$('#themeSeg [data-tm]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); THEME = b.dataset.tm; localStorage.setItem('cp_theme', THEME); applyTheme(true); $$('#themeSeg [data-tm]').forEach((x) => x.classList.toggle('on', x === b)); }));
   $$('#densSeg [data-dn]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); DENSITY = b.dataset.dn; localStorage.setItem('cp_density', DENSITY); applyDensity(); $$('#densSeg [data-dn]').forEach((x) => x.classList.toggle('on', x === b)); }));
-  const licT = document.getElementById('licToggle');
-  if (licT) licT.addEventListener('change', async (e) => {
-    e.stopPropagation();
-    if (licT.checked && !(await confirmModal({ title: t('lic_all'), bodyHtml: `<p class="muted">${esc(t('lic_note'))}</p>`, okText: t('lic_all'), danger: true }))) { licT.checked = false; return; }
-    try { await api('POST', 'license/lock', { locked: licT.checked }); toast(t('saved')); }
-    catch (err) { toast(err.message, true); licT.checked = !licT.checked; }
-  });
+  const licBtn = document.getElementById('licActivate');
+  if (licBtn) licBtn.onclick = async () => {
+    const key = document.getElementById('licKey').value.trim();
+    if (!key) return;
+    try { await api('POST', 'license/activate', { license_key: key }); toast(t('saved')); location.reload(); }
+    catch (e) { toast(e.message || 'license'); }
+  };
   const telT = document.getElementById('sTelemetry');
   if (telT) telT.addEventListener('change', async (e) => {
     e.stopPropagation();

@@ -7,44 +7,31 @@
 - Root or sudo access
 - A domain name pointing to your server (recommended, for TLS)
 
-## One-line install
+## Recommended: installer script
+
+Download the installer, inspect it, then run it — never pipe a remote
+script straight into a shell:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo bash
+curl -fsSLO https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh
+less install.sh
+sudo bash install.sh
 ```
 
-With a domain (enables a free Let's Encrypt certificate when the domain
-points at the server and port 80 is free):
+Options: `sudo DOMAIN=panel.example.com bash install.sh`,
+`sudo PANEL_PORT=8443 bash install.sh`, and pinning a release with
+`sudo CLEANPANEL_VERSION=1.1.3 bash install.sh`.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo DOMAIN=panel.example.com bash
-```
+The installer SHA256-verifies every artifact it downloads (CleanPanel,
+Xray, sing-box, acme.sh) against the release's published checksum asset
+(`.sha256`/`.dgst`/checksums file) or the GitHub release asset digest
+before installing or executing it. If no checksum source exists it
+aborts (fail-closed); `ALLOW_UNVERIFIED=1` overrides a missing checksum
+only and is insecure — a checksum mismatch always aborts. Xray and
+sing-box are pinned to specific versions (override with `XRAY_VER` /
+`SINGBOX_VER`); there is no silent fallback to "latest".
 
-With a custom panel port:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo PANEL_PORT=8443 bash
-```
-
-The installer sets up everything: the CleanPanel binary and web dashboard
-in `/opt/cleanpanel`, Xray and sing-box cores, nginx as the public HTTPS
-entry, the systemd services (`cleanpanel`, `cpxray`, `cpsocks`,
-`cp-tunnel@N`), and TLS — a Let's Encrypt certificate when possible,
-otherwise a self-signed certificate. Running it again on an existing
-install updates the panel and keeps all settings, users and data.
-
-When it finishes, it prints the panel URL. On first visit, the setup page
-asks you to choose the admin password.
-
-Open these ports in your firewall / cloud panel:
-
-- Panel port (`443` if free, otherwise `10443`) / TCP — the panel itself
-- `80`/TCP — Let's Encrypt HTTP-01 and renewals (if you use a domain)
-- `10000-60000` TCP+UDP — Xray inbound ports for exits
-
-## Manual install
-
-If you prefer to install by hand:
+## Manual steps
 
 1. Update the server packages:
 
@@ -52,38 +39,32 @@ If you prefer to install by hand:
    sudo apt update && sudo apt upgrade -y
    ```
 
-2. Download the latest release tarball (`cleanpanel-<version>-linux-amd64.tar.gz`)
-   from the [Releases](../../releases) page of this repository.
+2. Download the latest release binary from the
+   [Releases](../../releases) page of this repository.
 
-3. Extract it into the install directory:
+3. Place the binary in the install directory and make it executable:
 
    ```bash
-   sudo mkdir -p /opt/cleanpanel
-   sudo tar -xzf cleanpanel-1.0.30-linux-amd64.tar.gz -C /opt/cleanpanel
-   sudo chmod 755 /opt/cleanpanel/cleanpanel
+   sudo install -m 755 cleanpanel /usr/local/bin/cleanpanel
    ```
 
-   Replace the tarball file name with the version you downloaded.
+   Adjust the path if your install directory is different.
 
-4. Install Xray and sing-box (see `install.sh` in the repository root for
-   the pinned versions and download URLs) and create the systemd units —
-   the simplest way is to run `install.sh`, which does these steps for you.
-
-5. Start and enable the panel service:
+4. Start the panel service:
 
    ```bash
    sudo systemctl start cleanpanel
    sudo systemctl enable cleanpanel
    ```
 
-6. Open the web dashboard in your browser and set the admin password on
-   the setup page.
+5. Open the web dashboard in your browser and log in with the admin
+   credentials shown on first run.
 
-7. Change the default admin credentials immediately after the first login.
+6. Change the default admin credentials immediately after the first login.
 
 ## After Installation
 
-- Set up TLS (HTTPS) for the dashboard (the one-line installer does this).
+- Set up TLS (HTTPS) for the dashboard.
 - Create your first user and inbound from the dashboard.
 - Keep a backup of your panel data and settings.
 

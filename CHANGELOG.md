@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.3
+
+- Alternative IP scorer: ip-api first filter + proxycheck.io final judge, with
+  `score_backend` switch between `alt` and `ipin`.
+- Transparent per-buyer license activation, install statistics (server
+  country, version, last online, aggregate upload/download), revocation and
+  seven-day offline grace.
+- Removed personal-domain defaults and built-in anonymous telemetry endpoint.
+- Release tarball ships both flat install layout and nested self-update layout,
+  with a SHA256 sidecar.
+
 ## v1.1.1
 
 - Fixed bulk delete of Clean Pool exits: a deleted exit's config no

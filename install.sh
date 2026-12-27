@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# CleanPanel — one-command installer / updater
+# CleanPanel — installer / updater
 #
-#   Fresh install :  curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo bash
-#   With a domain :  curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo DOMAIN=panel.example.com bash
-#   Custom port   :  curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo PANEL_PORT=8443 bash
+#   Download, inspect, then run (never pipe a remote script into a shell):
+#     curl -fsSLO https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh
+#     less install.sh
+#     sudo bash install.sh
+#   With a domain :  sudo DOMAIN=panel.example.com bash install.sh
+#   Custom port   :  sudo PANEL_PORT=8443 bash install.sh
+#   Pin a version :  sudo CLEANPANEL_VERSION=1.1.3 bash install.sh
 #   Update        :  just run it again on an existing install — ALL state
 #                    (settings, exits, users, password, tokens, certs) is
 #                    preserved; only code and systemd units are upgraded.
@@ -15,12 +19,28 @@
 # otherwise a self-signed certificate.
 #
 # Run as root or with sudo. Ubuntu 22.04 / 24.04.
+#
+# Download authenticity: every downloaded artifact (CleanPanel, Xray,
+# sing-box, acme.sh) is SHA256-verified before it is installed or executed.
+# Verification uses the release's published checksum asset (.sha256/.dgst/
+# checksums file) when present, otherwise the GitHub release asset digest.
+# If no checksum source exists the installer aborts (fail-closed); set
+# ALLOW_UNVERIFIED=1 to override — INSECURE, only for emergencies. A
+# checksum mismatch always aborts, even with ALLOW_UNVERIFIED=1.
 
 set -euo pipefail
 
 REPO="CleanPanel/CleanPanel"
-XRAY_VER="26.11.9"
-SINGBOX_VER="1.14.4"
+XRAY_VER="${XRAY_VER:-26.11.9}"
+SINGBOX_VER="${SINGBOX_VER:-1.14.4}"
+CLEANPANEL_VERSION="${CLEANPANEL_VERSION:-}"
+ALLOW_UNVERIFIED="${ALLOW_UNVERIFIED:-0}"
+# acme.sh is pinned to a release tarball with a hardcoded SHA256 (no
+# curl|sh). If GitHub regenerates the archive and the hash changes, the
+# installer skips acme.sh instead of running unverified code; bump both
+# values together when updating.
+ACME_VER="3.1.1"
+ACME_SHA256="c5d623ac0af400e83cd676aefaf045228f60e9fc597fea5db4c3a5bd7f6bfcf4"
 CONF_DIR="/etc/cleanpanel"
 APP_DIR="/opt/cleanpanel"
 DOMAIN="${DOMAIN:-}"
@@ -110,16 +130,100 @@ esac
 
 dl() { curl -fL --retry 2 -o "$2" "$1"; }
 
-if ! xray version 2>/dev/null | grep -q "Xray $XRAY_VER"; then
-    say "Installing Xray v$XRAY_VER"
-    TMPD="$(mktemp -d)"
-    if ! dl "https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VER}/${XRAY_ASSET}" "$TMPD/xray.zip"; then
-        warn "Pinned Xray v$XRAY_VER download failed — falling back to the latest release."
-        URL="$(curl -s https://api.github.com/repos/XTLS/Xray-core/releases/latest \
-               | grep -o "https://[^\"]*/${XRAY_ASSET}" | head -1)"
-        [ -n "$URL" ] || die "Could not resolve an Xray download URL."
-        dl "$URL" "$TMPD/xray.zip"
+# verify_sha256 FILE EXPECTED LABEL — returns 1 on missing/mismatched
+# checksum. ALLOW_UNVERIFIED=1 bypasses a *missing* checksum only (loudly);
+# a mismatch always fails.
+verify_sha256() {
+    local file="$1" expected="${2:-}" label="$3" actual
+    expected="$(printf '%s' "$expected" | tr 'A-F' 'a-f' | sed 's/^sha256://')"
+    if ! printf '%s' "$expected" | grep -qE '^[0-9a-f]{64}$'; then
+        if [ "$ALLOW_UNVERIFIED" = "1" ]; then
+            warn "ALLOW_UNVERIFIED=1: using $label WITHOUT checksum verification (insecure)."
+            return 0
+        fi
+        warn "No SHA256 checksum available for $label."
+        return 1
     fi
+    actual="$(sha256sum "$file" | awk '{print $1}')"
+    if [ "$actual" != "$expected" ]; then
+        warn "SHA256 mismatch for $label (expected $expected, got $actual)."
+        return 1
+    fi
+    info "SHA256 verified: $label"
+}
+
+# gh_download_verified REPO TAG ASSET_PATTERN DEST LABEL
+# TAG is a release tag (e.g. v1.2.3) or "latest". Downloads the matching
+# release asset and verifies it against the release's checksum asset
+# (<asset>.sha256, <asset>.dgst, checksums.txt, ...) or, failing that, the
+# GitHub asset digest from the same release metadata. Dies fail-closed.
+gh_download_verified() {
+    local repo="$1" tag="$2" pattern="$3" dest="$4" label="$5"
+    local json info asset_name url digest cksum_url cksum_file expected api_url
+    json="$(mktemp)"
+    if [ "$tag" = "latest" ]; then
+        api_url="https://api.github.com/repos/${repo}/releases/latest"
+    else
+        api_url="https://api.github.com/repos/${repo}/releases/tags/${tag}"
+    fi
+    curl -fsSL -H 'Accept: application/vnd.github+json' \
+        -H 'User-Agent: cleanpanel-installer' "$api_url" -o "$json" \
+        || { rm -f "$json"; die "Could not query GitHub release info for $label ($repo $tag)."; }
+    info="$(python3 - "$json" "$pattern" <<'PYEOF'
+import fnmatch, json, sys
+data = json.load(open(sys.argv[1]))
+pattern = sys.argv[2]
+assets = data.get("assets", [])
+match = next((a for a in assets if fnmatch.fnmatch(a["name"], pattern)), None)
+if not match:
+    sys.exit(1)
+name = match["name"]
+ck_names = [name + ".sha256", name + ".dgst", "checksums.txt", "SHA256SUMS",
+            "sha256sums.txt", "checksums.sha256"]
+ck = next((a for a in assets if a["name"] in ck_names), None)
+print("\t".join([name, match["browser_download_url"],
+                 match.get("digest") or "",
+                 ck["browser_download_url"] if ck else ""]))
+PYEOF
+)" || { rm -f "$json"; die "Release asset '$pattern' not found for $label ($repo $tag)."; }
+    rm -f "$json"
+    asset_name="$(printf '%s' "$info" | cut -f1)"
+    url="$(printf '%s' "$info" | cut -f2)"
+    digest="$(printf '%s' "$info" | cut -f3)"
+    cksum_url="$(printf '%s' "$info" | cut -f4)"
+    info "Downloading $label ($asset_name)"
+    dl "$url" "$dest" || die "Download failed: $label"
+    expected=""
+    if [ -n "$cksum_url" ]; then
+        cksum_file="$(mktemp)"
+        if dl "$cksum_url" "$cksum_file"; then
+            expected="$(python3 - "$cksum_file" "$asset_name" <<'PYEOF'
+import re, sys
+text = open(sys.argv[1], errors="replace").read()
+name = sys.argv[2]
+m = re.search(r'SHA2-256=\s*([0-9a-fA-F]{64})', text)  # Xray .dgst format
+if m:
+    print(m.group(1)); sys.exit(0)
+lines = [l for l in text.splitlines() if l.strip()]
+for line in lines:
+    hexes = [p for p in line.split() if re.fullmatch(r'[0-9a-fA-F]{64}', p)]
+    if hexes and (name in line or len(lines) == 1):
+        print(hexes[0]); sys.exit(0)
+PYEOF
+)"
+        fi
+        rm -f "$cksum_file"
+    fi
+    [ -n "$expected" ] || expected="$digest"
+    verify_sha256 "$dest" "$expected" "$label" \
+        || die "Refusing to install unverified $label. Set ALLOW_UNVERIFIED=1 to override (insecure)."
+}
+
+if ! xray version 2>/dev/null | grep -q "Xray $XRAY_VER"; then
+    say "Installing Xray v$XRAY_VER (pinned, checksum-verified)"
+    TMPD="$(mktemp -d)"
+    gh_download_verified "XTLS/Xray-core" "v${XRAY_VER}" "$XRAY_ASSET" \
+        "$TMPD/xray.zip" "Xray v$XRAY_VER"
     unzip -o -q "$TMPD/xray.zip" -d "$TMPD/xray"
     install -m 0755 "$TMPD/xray/xray" /usr/local/bin/xray
     rm -rf "$TMPD"
@@ -127,15 +231,10 @@ fi
 info "Xray: $(xray version 2>/dev/null | head -1)"
 
 if ! sing-box version 2>/dev/null | grep -q "sing-box version $SINGBOX_VER"; then
-    say "Installing sing-box v$SINGBOX_VER"
+    say "Installing sing-box v$SINGBOX_VER (pinned, checksum-verified)"
     TMPD="$(mktemp -d)"
-    if ! dl "https://github.com/SagerNet/sing-box/releases/download/v${SINGBOX_VER}/${SB_ASSET}" "$TMPD/sb.tar.gz"; then
-        warn "Pinned sing-box v$SINGBOX_VER download failed — falling back to the latest release."
-        URL="$(curl -s https://api.github.com/repos/SagerNet/sing-box/releases/latest \
-               | grep -o "https://[^\"]*/sing-box-[^\"]*-linux-[^\"]*\.tar\.gz" | head -1)"
-        [ -n "$URL" ] || die "Could not resolve a sing-box download URL."
-        dl "$URL" "$TMPD/sb.tar.gz"
-    fi
+    gh_download_verified "SagerNet/sing-box" "v${SINGBOX_VER}" "$SB_ASSET" \
+        "$TMPD/sb.tar.gz" "sing-box v$SINGBOX_VER"
     tar -xzf "$TMPD/sb.tar.gz" -C "$TMPD"
     install -m 0755 "$(find "$TMPD" -name sing-box -type f | head -1)" /usr/local/bin/sing-box
     rm -rf "$TMPD"
@@ -143,19 +242,33 @@ fi
 info "sing-box: $(sing-box version 2>/dev/null | head -1)"
 
 if [ ! -x "$HOME/.acme.sh/acme.sh" ]; then
-    say "Installing acme.sh"
-    curl -s https://get.acme.sh | sh -s "email=admin@${DOMAIN:-localhost}" >/dev/null 2>&1 || \
-        warn "acme.sh install failed — TLS auto-renewal will need a manual setup."
+    say "Installing acme.sh v$ACME_VER (pinned tarball, checksum-verified)"
+    TMPD="$(mktemp -d)"
+    if dl "https://codeload.github.com/acmesh-official/acme.sh/tar.gz/refs/tags/${ACME_VER}" "$TMPD/acme.tar.gz" \
+        && verify_sha256 "$TMPD/acme.tar.gz" "$ACME_SHA256" "acme.sh v$ACME_VER"; then
+        tar -xzf "$TMPD/acme.tar.gz" -C "$TMPD"
+        (cd "$TMPD/acme.sh-${ACME_VER}" && ./acme.sh --install \
+            -m "admin@${DOMAIN:-localhost}" >/dev/null 2>&1) \
+            || warn "acme.sh install failed — TLS auto-renewal will need a manual setup."
+    else
+        warn "acme.sh download/verification failed — skipping it rather than"
+        warn "running unverified code. TLS auto-renewal will need a manual setup."
+    fi
+    rm -rf "$TMPD"
 fi
 
 # ------------------------------------------------------------ panel release ---
-say "Downloading the latest CleanPanel release"
+if [ -n "$CLEANPANEL_VERSION" ]; then
+    CP_TAG="v${CLEANPANEL_VERSION#v}"
+    say "Downloading CleanPanel $CP_TAG (pinned, checksum-verified)"
+else
+    CP_TAG="latest"
+    say "Downloading the latest CleanPanel release (checksum-verified)"
+fi
 TMPD="$(mktemp -d)"
 trap 'rm -rf "${TMPD:-}"' EXIT
-DL_URL="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-    | grep -o '"browser_download_url": *"[^"]*linux-amd64\.tar\.gz"' | head -n 1 | cut -d '"' -f 4)"
-[ -n "$DL_URL" ] || die "Could not find a linux-amd64 release asset."
-dl "$DL_URL" "$TMPD/cleanpanel.tar.gz"
+gh_download_verified "$REPO" "$CP_TAG" 'cleanpanel*linux-amd64.tar.gz' \
+    "$TMPD/cleanpanel.tar.gz" "CleanPanel $CP_TAG"
 
 say "Deploying panel code"
 mkdir -p "$APP_DIR"

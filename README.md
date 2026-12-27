@@ -2,7 +2,7 @@
 
 CleanPanel is an all-in-one, self-hosted server management panel with a web dashboard for managing users, traffic and services on your own server.
 
-Current version: **v1.1.1**
+Current version: **v1.1.3**
 
 📖 [نسخه فارسی](docs/README-fa.md)
 
@@ -51,11 +51,20 @@ If CleanPanel is useful to you, donations are welcome and completely voluntary. 
 
 ## Install
 
-One-line install:
+Download the installer, inspect it, then run it — never pipe a remote
+script straight into a shell:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo bash
+curl -fsSLO https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh
+less install.sh
+sudo bash install.sh
 ```
+
+The installer SHA256-verifies every artifact it downloads (CleanPanel,
+Xray, sing-box, acme.sh) against the release's published checksum or the
+GitHub release asset digest before installing or executing it, and aborts
+if no checksum is available. Pin a version with
+`sudo CLEANPANEL_VERSION=1.1.3 bash install.sh`.
 
 See [docs/INSTALL.md](docs/INSTALL.md) for install options (with a domain, custom port) and manual installation.
 
@@ -116,3 +125,24 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 CleanPanel is released under the MIT License. See [LICENSE](LICENSE).
+
+## License and install statistics (v1.1.3)
+
+CleanPanel v1.1.3 requires a per-buyer license key. The panel contacts the
+official license server for activation and periodic checks. It sends only the
+license key, a random install ID, the panel version, and aggregate lifetime
+upload/download counters. It never sends users, configs, subscriptions, or
+traffic content/destinations. The license server derives the server country
+from the connecting IP for private install statistics and stores only an
+HMAC hash of the IP. Responses are Ed25519-signed. A revoked license locks the
+panel with the message “لایسنس قطع شد”. A signed active response grants seven
+days of offline grace. Resale or redistribution of a license key is prohibited.
+
+## IP scoring (v1.1.3)
+
+The default `score_backend` is `alt`: ip-api is the first filter and
+proxycheck.io is the final judge. Set `score_backend` to `ipin` to use the
+original ipin.io checker when it is available. The alternative score is not
+guaranteed to be identical to ipin; calibration showed it can be stricter for
+some datacenter exits. An optional `proxycheck_key` raises that service's
+daily quota and is stored only in panel settings.

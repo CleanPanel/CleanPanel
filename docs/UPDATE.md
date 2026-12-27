@@ -7,12 +7,10 @@ This page explains how updates work for CleanPanel.
 1. Check the [Releases](../../releases) page of this repository for the
    latest version.
 2. Compare it with the version shown in your dashboard.
-3. If a newer version is available, download the new release tarball
-   (`cleanpanel-<version>-linux-amd64.tar.gz`). It contains the `cleanpanel`
-   binary, the `web/` dashboard files and a `VERSION` file.
+3. If a newer version is available, download the new release binary.
 4. Stop the panel service.
-5. Back up the current install directory.
-6. Extract the tarball over the install directory.
+5. Back up the current binary.
+6. Replace the binary with the new one.
 7. Start the panel service again.
 8. Verify the new version in the dashboard.
 
@@ -22,12 +20,11 @@ This page explains how updates work for CleanPanel.
 # 1. Stop the service
 sudo systemctl stop cleanpanel
 
-# 2. Back up the current install
-sudo cp -a /opt/cleanpanel /opt/cleanpanel.bak
+# 2. Back up the current binary
+sudo cp /usr/local/bin/cleanpanel /usr/local/bin/cleanpanel.bak
 
-# 3. Extract the new release tarball over the install directory
-sudo tar -xzf cleanpanel-1.0.30-linux-amd64.tar.gz -C /opt/cleanpanel
-sudo chmod 755 /opt/cleanpanel/cleanpanel
+# 3. Replace the binary with the new release binary
+sudo install -m 755 cleanpanel /usr/local/bin/cleanpanel
 
 # 4. Start the service
 sudo systemctl start cleanpanel
@@ -36,15 +33,19 @@ sudo systemctl start cleanpanel
 sudo systemctl status cleanpanel
 ```
 
-Replace the tarball file name with the version you downloaded. Adjust the
-install path if your install directory is different.
+Adjust the install path if your install directory is different.
 
 ## Helper Script
 
-`update.sh` in the repository root automates the steps above: it finds the
-latest release, downloads the tarball, backs up the current install,
-extracts the new version and restarts the service. Edit the variables at
-the top of the script to match your install path before running it.
+`update.sh` in the repository root automates the steps above: it downloads
+the release tarball, verifies its SHA256 (published checksum asset, else
+the GitHub release asset digest) **before** stopping the service, then
+backs up the current install, replaces it and restarts the service. An
+unverified or mismatched download aborts with the running panel untouched.
+Edit the variables at the top of the script to match your install path
+before running it. Pin a version with
+`sudo CLEANPANEL_VERSION=1.1.3 bash update.sh`. `ALLOW_UNVERIFIED=1`
+overrides a missing checksum only (insecure); a mismatch always aborts.
 
 ## Version Check
 
@@ -54,13 +55,13 @@ more and check again.
 
 ## Rollback
 
-If the new version does not work, roll back to the previous install:
+If the new version does not work, roll back to the previous binary:
 
 ```bash
 sudo systemctl stop cleanpanel
-sudo rm -rf /opt/cleanpanel && sudo mv /opt/cleanpanel.bak /opt/cleanpanel
+sudo cp /usr/local/bin/cleanpanel.bak /usr/local/bin/cleanpanel
 sudo systemctl start cleanpanel
 ```
 
-Keep the previous install (`.bak`) until you have confirmed the new version
+Keep the previous binary (`.bak`) until you have confirmed the new version
 works.

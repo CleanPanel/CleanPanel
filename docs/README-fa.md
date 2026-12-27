@@ -2,7 +2,7 @@
 
 CleanPanel یک پنل همه‌کاره است که روی سرور خودتان نصب می‌شود و با یک داشبورد وب، مدیریت کاربرها، ترافیک و سرویس‌ها را انجام می‌دهد.
 
-نسخه فعلی: **v1.1.1**
+نسخه فعلی: **v1.1.3**
 
 📖 [English version](../README.md)
 
@@ -62,11 +62,15 @@ CleanPanel یک پنل همه‌کاره است که روی سرور خودتا�
 
 ## نصب
 
-نصب با یک دستور:
+نصب‌کننده را دانلود کنید، بررسی کنید، بعد اجرا کنید — هیچ‌وقت اسکریپت راه دور را مستقیم به shell نفرستید:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh | sudo bash
+curl -fsSLO https://raw.githubusercontent.com/CleanPanel/CleanPanel/main/install.sh
+less install.sh
+sudo bash install.sh
 ```
+
+نصب‌کننده همه دانلودها (CleanPanel، ‏Xray، ‏sing-box، ‏acme.sh) را قبل از نصب یا اجرا با SHA256 بررسی می‌کند و اگر چک‌سامی در دسترس نباشد متوقف می‌شود.
 
 گزینه‌های نصب (با دامنه، پورت دلخواه) و نصب دستی در [docs/INSTALL.md](INSTALL.md) آمده است.
 
