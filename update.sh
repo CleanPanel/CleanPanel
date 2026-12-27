@@ -7,7 +7,7 @@
 # Verification happens BEFORE the service is stopped; an unverified or
 # mismatched download aborts with the running panel untouched.
 #
-#   Pin a version :  sudo CLEANPANEL_VERSION=1.1.4 bash update.sh
+#   Pin a version :  sudo CLEANPANEL_VERSION=1.1.5 bash update.sh
 #   Override      :  ALLOW_UNVERIFIED=1 skips a *missing* checksum only
 #                    (INSECURE, emergencies only; a mismatch always aborts).
 #

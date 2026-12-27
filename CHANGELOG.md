@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.5
+
+- Real ipin.io scoring is back. ipin's Cloudflare front rejects datacenter
+  IPs and non-browser TLS, so the panel now queries it with a Chrome TLS
+  fingerprint (`curl_cffi`) through one of its own UP exits (home-ISP
+  VPN Gate exits first) and replays the site's signed `__xq` / HMAC flow.
+- New default `score_backend: auto`: ipin.io is the judge; the alternative
+  checker (ip-api + proxycheck) is used only when ipin cannot answer, and
+  such fallback verdicts are cached for 30 minutes so ipin is retried soon.
+  `ipin` (ipin only) and `alt` (alt only) remain available.
+- Build note: bundle `curl_cffi` in the binary
+  (`pip install curl_cffi`, PyInstaller `--collect-all curl_cffi`).
+  Without it the panel uses the legacy direct ipin request, then alt.
+
 ## v1.1.4
 
 - Free automatic license activation: no per-buyer key. On first run the
@@ -7,7 +21,6 @@
   statistics (server country, version, last online, aggregate
   upload/download) are recorded and an abusive install can be revoked
   (“لایسنس قطع شد”). A fresh or offline install is never stuck waiting.
-
 - Sticky exits (Settings → Automation, default OFF): an exit that keeps a
   score up to `sticky_max_score` (1-3) stays in service instead of being
   swapped; new candidates above 0 are accepted up to that cap only when

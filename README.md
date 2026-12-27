@@ -2,7 +2,7 @@
 
 CleanPanel is an all-in-one, self-hosted server management panel with a web dashboard for managing users, traffic and services on your own server.
 
-Current version: **v1.1.4**
+Current version: **v1.1.5**
 
 📖 [نسخه فارسی](docs/README-fa.md)
 
@@ -64,7 +64,7 @@ The installer SHA256-verifies every artifact it downloads (CleanPanel,
 Xray, sing-box, acme.sh) against the release's published checksum or the
 GitHub release asset digest before installing or executing it, and aborts
 if no checksum is available. Pin a version with
-`sudo CLEANPANEL_VERSION=1.1.4 bash install.sh`.
+`sudo CLEANPANEL_VERSION=1.1.5 bash install.sh`.
 
 See [docs/INSTALL.md](docs/INSTALL.md) for install options (with a domain, custom port) and manual installation.
 
@@ -148,3 +148,13 @@ original ipin.io checker when it is available. The alternative score is not
 guaranteed to be identical to ipin; calibration showed it can be stricter for
 some datacenter exits. An optional `proxycheck_key` raises that service's
 daily quota and is stored only in panel settings.
+
+## Building the binary (v1.1.5+)
+
+The ipin.io scorer needs `curl_cffi` inside the PyInstaller build:
+
+    pip install pyinstaller curl_cffi
+    pyinstaller --onefile --collect-all curl_cffi panel.py
+
+Without it the panel still runs, but ipin.io usually refuses the plain
+request and scoring falls back to the alternative checker.
