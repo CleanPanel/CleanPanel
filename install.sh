@@ -7,7 +7,7 @@
 #     sudo bash install.sh
 #   With a domain :  sudo DOMAIN=panel.example.com bash install.sh
 #   Custom port   :  sudo PANEL_PORT=8443 bash install.sh
-#   Pin a version :  sudo CLEANPANEL_VERSION=1.1.3 bash install.sh
+#   Pin a version :  sudo CLEANPANEL_VERSION=1.1.4 bash install.sh
 #   Update        :  just run it again on an existing install — ALL state
 #                    (settings, exits, users, password, tokens, certs) is
 #                    preserved; only code and systemd units are upgraded.

@@ -28,6 +28,7 @@ const STR = {
     no_users: 'هنوز کاربری ساخته نشده.', save: 'ذخیره', saved: 'ذخیره شد',
     target_score: 'اسکور هدف', check_interval: 'فاصله چک خروجی‌ها (دقیقه)',
     auto_swap: 'تعویض خودکار خروجی کثیف/قطع', auto_add: 'اضافه شدن خودکار کشور جدید',
+    sticky_exits: 'خروجی پایدار: نمرهٔ کم (تا سقف زیر) قبول، رزیدنتال ترجیح، بدون تعویض مکرر', sticky_max: 'سقف نمرهٔ خروجی پایدار', sticky_hint: 'پیش‌فرض خاموش. خروجی سالم تا این نمره عوض نمی‌شود؛ کاندید جدید بالای ۰ فقط اگر دیتاسنتر نباشد قبول می‌شود (۱ تا ۳).',
     tg_token: 'توکن بات تلگرام (اختیاری)', tg_chat: 'چت‌آیدی تلگرام (اختیاری)',
     font: 'فونت', language: 'زبان پیش‌فرض', sni: 'SNI ریالیتی', host: 'دامنه پنل',
     api_token: 'توکن API پنل', regen: 'ساخت توکن جدید', confirm_regen: 'توکن قبلی باطل می‌شود. ادامه؟',
@@ -95,8 +96,8 @@ const STR = {
     custom_badge: 'سفارشی', custom_dirty_note: 'در صورت کثیف شدن، خروجی سفارشی به‌صورت خودکار حذف می‌شود',
     custom_replace: 'جایگزینی کانفیگ', custom_apply: 'اعمال و بررسی', custom_creating: 'در حال ساخت و بررسی…',
     custom_replaced: 'کانفیگ جایگزین و بررسی شد',
-    lic_title: 'لایسنس', lic_all: 'فعال‌سازی لایسنس',
-    lic_note: 'پنل برای فعال‌سازی و بررسی لایسنس به سرور لایسنس وصل می‌شود. شناسه تصادفی نصب، نسخه، کشور سرور و حجم تجمیعی آپلود/دانلود برای آمار ثبت می‌شود؛ اطلاعات کاربر، کانفیگ یا محتوای ترافیک ارسال نمی‌شود. لغو لایسنس باعث توقف پنل می‌شود.',
+    lic_title: 'لایسنس', lic_all: 'فعال‌سازی خودکار رایگان',
+    lic_note: 'فعال‌سازی رایگان و خودکار است و کلیدی لازم نیست. پنل برای فعال‌سازی و بررسی لایسنس به سرور لایسنس وصل می‌شود. شناسه تصادفی نصب، نسخه، کشور سرور و حجم تجمیعی آپلود/دانلود برای آمار ثبت می‌شود؛ اطلاعات کاربر، کانفیگ یا محتوای ترافیک ارسال نمی‌شود. لغو لایسنس باعث توقف پنل می‌شود.',
     lic_status: 'وضعیت لایسنس', lic_on: 'لایسنس قطع شد', lic_off: 'فعال است', lic_checked: 'آخرین بررسی', lic_key: 'کلید لایسنس',
     lic_unreachable: 'سرور لایسنس در دسترس نیست — مهلت آفلاین فعال است', lic_locked_msg: 'لایسنس قطع شد',
         gate_title: 'خروجی جدید — VPN Gate',
@@ -245,6 +246,7 @@ const STR = {
     no_users: 'No users yet.', save: 'Save', saved: 'Saved',
     target_score: 'Target score', check_interval: 'Exit check interval (minutes)',
     auto_swap: 'Auto-swap dirty/down exits', auto_add: 'Auto-add new countries',
+    sticky_exits: 'Sticky exits: accept low scores (up to the cap below), prefer residential, avoid swapping', sticky_max: 'Sticky exit score cap', sticky_hint: 'Off by default. A healthy exit is kept up to this score; new candidates above 0 are accepted only if not a datacenter IP (1-3).',
     tg_token: 'Telegram bot token (optional)', tg_chat: 'Telegram chat ID (optional)',
     font: 'Font', language: 'Default language', sni: 'Reality SNI', host: 'Panel domain',
     api_token: 'Panel API token', regen: 'Regenerate token', confirm_regen: 'The old token will stop working. Continue?',
@@ -313,8 +315,8 @@ const STR = {
     custom_badge: 'Custom', custom_dirty_note: 'If it goes dirty, the custom exit is deleted automatically',
     custom_replace: 'Replace config', custom_apply: 'Apply & verify', custom_creating: 'Creating & verifying…',
     custom_replaced: 'Config replaced & verified',
-    lic_title: 'License', lic_all: 'Activate license',
-    lic_note: 'The panel contacts the license server for activation and checks. A random install id, version, server country and aggregate upload/download volume are recorded for statistics; no user data, configs or traffic content are sent. Revoking the license stops the panel.',
+    lic_title: 'License', lic_all: 'Free automatic activation',
+    lic_note: 'Activation is free and automatic; no key is needed. The panel contacts the license server for activation and checks. A random install id, version, server country and aggregate upload/download volume are recorded for statistics; no user data, configs or traffic content are sent. Revoking the license stops the panel.',
     lic_status: 'License status', lic_on: 'License revoked', lic_off: 'Active', lic_checked: 'Last check', lic_key: 'License key',
     lic_unreachable: 'License server unreachable — offline grace applies', lic_locked_msg: 'License revoked',
         gate_title: 'New exit — VPN Gate',
@@ -3875,7 +3877,7 @@ function secWrap(id, title, sub, body, o) {
 function grp(title, body, o) { o = o || {}; return `<div class="grp">${title ? `<div class="grp-t">${o.ic ? icon(o.ic) : ''}${esc(title)}</div>` : ''}<div class="grp-b">${body}</div></div>`; }
 function num(id, v, attrs) { return `<input id="${id}" type="number" dir="ltr" value="${esc(v)}" ${attrs || ''}>`; }
 function settingsHtml(s, lic) {
-  const licHtml = !lic ? '' : grp(t('lic_title'), `<p class="muted">${esc(t('lic_note'))}</p><div class="kvs">${kv(t('status'), lic.locked ? t('lic_on') : t('lic_off'))}${kv(t('lic_checked'), lic.checked_ts ? relTime(lic.checked_ts) : '—')}${lic.reachable === false ? `<span class="muted">${esc(t('lic_unreachable'))}</span>` : ''}</div>${field(t('lic_key'), `<input id="licKey" dir="ltr" autocomplete="off" placeholder="CP-XXXX-XXXX-XXXX-XXXX">`)}<div class="row-a">${btn(t('lic_all'), { kind: 'pri', sm: true, icon: 'key', attrs: 'id="licActivate"' })}</div>`, { ic: 'lock' });
+  const licHtml = !lic ? '' : grp(t('lic_title'), `<p class="muted">${esc(t('lic_note'))}</p><div class="kvs">${kv(t('status'), lic.locked ? t('lic_on') : t('lic_off'))}${kv(t('lic_checked'), lic.checked_ts ? relTime(lic.checked_ts) : '—')}${lic.reachable === false ? `<span class="muted">${esc(t('lic_unreachable'))}</span>` : ''}</div>`, { ic: 'lock' });
   return [
     secWrap('general', t('set_general'), t('set_general_sub'), grp('', `<div class="grid2">
       ${field(t('target_score'), num('sTarget', s.target_score))}
@@ -3889,7 +3891,9 @@ function settingsHtml(s, lic) {
       ${toggleRow('sAutoAdd', t('auto_add'), s.auto_add_countries)}
       ${toggleRow('sAutoHunt', t('auto_hunt_new'), s.auto_hunt_new_countries)}
       ${toggleRow('sAutoAddAll', t('auto_add_all'), s.auto_add_exit_to_all_users)}
-      ${toggleRow('sEnforceIp', t('enforce_ip_limit'), s.enforce_ip_limit)}`) + grp('', `<div class="grid2">
+      ${toggleRow('sEnforceIp', t('enforce_ip_limit'), s.enforce_ip_limit)}
+      ${toggleRow('sSticky', t('sticky_exits'), s.sticky_exits)}`) + grp('', `<div class="grid2">
+      ${field(t('sticky_max'), num('sStickyMax', s.sticky_max_score ?? 3, 'min="1" max="3"'), { hint: t('sticky_hint') })}
       ${field(t('country_watch'), num('sCountryWatch', s.country_watch_interval_sec || 60, 'min="30" step="30"'))}
       ${field(t('hunt_parallel'), num('sHuntPar', s.hunt_parallel || 16, 'min="1" max="16"'))}
       ${field(t('dirty_skip'), num('sDirtySkip', s.hunt_dirty_skip_min ?? 360, 'min="0" max="10080" step="30"'), { hint: t('dirty_skip_hint') })}</div>`), { form: true }),
@@ -3968,6 +3972,8 @@ function settingsPayload() {
     auto_hunt_new_countries: $('#sAutoHunt').checked,
     auto_add_exit_to_all_users: $('#sAutoAddAll').checked,
     enforce_ip_limit: $('#sEnforceIp').checked,
+    sticky_exits: $('#sSticky').checked,
+    sticky_max_score: Math.max(1, Math.min(3, parseInt($('#sStickyMax').value || '3'))),
     online_window_min: Math.max(1, parseInt($('#sOnlineWin').value || '3')),
     country_watch_interval_sec: Math.max(30, parseInt($('#sCountryWatch').value || '60')),
     hunt_parallel: Math.max(1, Math.min(16, parseInt($('#sHuntPar').value || '16'))),
@@ -4081,13 +4087,6 @@ RENDER.settings = async function renderSettings() {
   // appearance (local, instant — not part of the save bar)
   $$('#themeSeg [data-tm]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); THEME = b.dataset.tm; localStorage.setItem('cp_theme', THEME); applyTheme(true); $$('#themeSeg [data-tm]').forEach((x) => x.classList.toggle('on', x === b)); }));
   $$('#densSeg [data-dn]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); DENSITY = b.dataset.dn; localStorage.setItem('cp_density', DENSITY); applyDensity(); $$('#densSeg [data-dn]').forEach((x) => x.classList.toggle('on', x === b)); }));
-  const licBtn = document.getElementById('licActivate');
-  if (licBtn) licBtn.onclick = async () => {
-    const key = document.getElementById('licKey').value.trim();
-    if (!key) return;
-    try { await api('POST', 'license/activate', { license_key: key }); toast(t('saved')); location.reload(); }
-    catch (e) { toast(e.message || 'license'); }
-  };
   const telT = document.getElementById('sTelemetry');
   if (telT) telT.addEventListener('change', async (e) => {
     e.stopPropagation();

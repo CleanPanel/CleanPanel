@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.4
+
+- Free automatic license activation: no per-buyer key. On first run the
+  panel registers its random install ID with the license server; install
+  statistics (server country, version, last online, aggregate
+  upload/download) are recorded and an abusive install can be revoked
+  (“لایسنس قطع شد”). A fresh or offline install is never stuck waiting.
+
+- Sticky exits (Settings → Automation, default OFF): an exit that keeps a
+  score up to `sticky_max_score` (1-3) stays in service instead of being
+  swapped; new candidates above 0 are accepted up to that cap only when
+  they are not datacenter IPs (residential preferred). `target_score`
+  stays pinned at 0 and MooProxy exits are unchanged.
+
 ## v1.1.3
 
 - Alternative IP scorer: ip-api first filter + proxycheck.io final judge, with

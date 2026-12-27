@@ -2,7 +2,7 @@
 
 CleanPanel is an all-in-one, self-hosted server management panel with a web dashboard for managing users, traffic and services on your own server.
 
-Current version: **v1.1.3**
+Current version: **v1.1.4**
 
 📖 [نسخه فارسی](docs/README-fa.md)
 
@@ -64,7 +64,7 @@ The installer SHA256-verifies every artifact it downloads (CleanPanel,
 Xray, sing-box, acme.sh) against the release's published checksum or the
 GitHub release asset digest before installing or executing it, and aborts
 if no checksum is available. Pin a version with
-`sudo CLEANPANEL_VERSION=1.1.3 bash install.sh`.
+`sudo CLEANPANEL_VERSION=1.1.4 bash install.sh`.
 
 See [docs/INSTALL.md](docs/INSTALL.md) for install options (with a domain, custom port) and manual installation.
 
@@ -126,17 +126,19 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 CleanPanel is released under the MIT License. See [LICENSE](LICENSE).
 
-## License and install statistics (v1.1.3)
+## License and install statistics (v1.1.4)
 
-CleanPanel v1.1.3 requires a per-buyer license key. The panel contacts the
-official license server for activation and periodic checks. It sends only the
-license key, a random install ID, the panel version, and aggregate lifetime
+CleanPanel activation is free and automatic: on first run the panel creates
+a random install ID and obtains a free license from the official license
+server — no key to request or enter. The panel contacts the license server
+for activation and periodic checks. It sends only a random install ID, the
+panel version, and aggregate lifetime
 upload/download counters. It never sends users, configs, subscriptions, or
 traffic content/destinations. The license server derives the server country
 from the connecting IP for private install statistics and stores only an
 HMAC hash of the IP. Responses are Ed25519-signed. A revoked license locks the
 panel with the message “لایسنس قطع شد”. A signed active response grants seven
-days of offline grace. Resale or redistribution of a license key is prohibited.
+days of offline grace. Resale of the panel is prohibited; an abusive/reselling install can be revoked.
 
 ## IP scoring (v1.1.3)
 
